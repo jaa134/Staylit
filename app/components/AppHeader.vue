@@ -90,7 +90,7 @@
       Your device can still sleep if you close the lid, lock it, or enter power saving mode. Keeping the screen on uses
       more battery.
     </p>
-    <p>Try fishing while you wait. Your catch stays with you until you reload the page.</p>
+    <p>Fish while you wait. The timer keeps running, and lake sounds stop when the session ends.</p>
     <label class="motion"
       ><input
         v-model="still"

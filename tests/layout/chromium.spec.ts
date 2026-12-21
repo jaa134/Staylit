@@ -3,6 +3,8 @@ import { testSpacing } from "./spacing";
 
 test.use({ browserName: "chromium" });
 testSpacing([
+  [450, 320],
+  [460, 350],
   [500, 700],
   [501, 700],
   [720, 576],

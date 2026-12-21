@@ -16,7 +16,7 @@ async function checkSpacing(page: Page) {
           ".time",
           ".durations",
           ".session-details",
-          ".cta",
+          "main > .cta, .fishing .cta",
           ".collection",
           ".total",
           ".fishing [role=status]",

@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("the timer, keyboard dialogs and game have no automated accessibility violations", async ({ page }) => {
+test("the timer, keyboard dialogs and game have no automated accessibility violations", async ({ page, context }) => {
+  await context.grantPermissions(["screen-wake-lock"]);
   await page.goto("/");
   const scan = async () => {
     const { violations } = await new AxeBuilder({ page }).analyze();
@@ -19,6 +20,9 @@ test("the timer, keyboard dialogs and game have no automated accessibility viola
   await page.getByLabel("Pause scenery animations").check();
   await page.keyboard.press("Escape");
   await expect(page.locator(".firefly").first()).toHaveCSS("animation-name", "none");
+  await page.getByRole("button", { name: "Start session" }).click();
+  await expect(page.getByRole("heading")).toHaveText("Screen awake");
+  await scan();
   await page.getByRole("button", { name: "Go fishing" }).click();
   await expect(page.getByRole("button", { name: "Cast line" })).toBeFocused();
   await scan();

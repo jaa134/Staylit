@@ -1,7 +1,6 @@
 <script setup lang="ts">
-  const { sound, toggleSound, cue, failed } = useLakeAudio();
-  const scene = ref<LakeSceneName>("sunset");
-  const still = ref(false);
+  const { sound, toggleSound, stopSound, cue, failed } = useLakeAudio();
+  const { scene, still, duration } = usePreferences();
   const playing = ref(false);
   const line = ref<FishingLine>("idle");
   const catches = ref<number[]>([]);
@@ -20,7 +19,11 @@
       :audio-error="failed"
       @toggle-sound="toggleSound"
     />
-    <WakeSession :playing="playing">
+    <WakeSession
+      v-model="duration"
+      :playing="playing"
+      @end="stopSound"
+    >
       <FishingGame
         :catches="catches"
         @line="line = $event"

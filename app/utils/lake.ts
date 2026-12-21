@@ -1,4 +1,9 @@
-export type LakeSceneName = "sunset" | "moonrise" | "daybreak";
+export const lakeScenes = [
+  { key: "sunset", name: "Sunset Lake" },
+  { key: "moonrise", name: "Aurora Lake" },
+  { key: "daybreak", name: "Morning Lake" },
+] as const;
+export type LakeSceneName = (typeof lakeScenes)[number]["key"];
 export type FishingLine = "idle" | "cast" | "bite";
 export type FishingCue = "bite" | "caught";
 

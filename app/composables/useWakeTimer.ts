@@ -2,42 +2,27 @@ type State = "idle" | "requesting" | "active" | "hidden" | "interrupted" | "fini
 type Clock = { startedAt: number; deadline: number | null };
 
 const minuteMs = 60_000;
-const activeLabels: Partial<Record<State, string>> = {
-  requesting: "Requesting wake lock…",
-  active: "Screen awake",
-  hidden: "Wake lock paused",
-  interrupted: "Screen may sleep",
-};
-const messages: Partial<Record<State, string>> = {
-  finished: "Time’s up. Your screen can sleep again.",
-  interrupted: "Wake lock lost. Your screen may sleep.",
-  denied: "Couldn’t keep the screen awake. Check power saving and browser permissions, then try again.",
-};
 
-export function useWakeTimer() {
-  // Zero minutes is open-ended. The configured duration survives an extension.
-  const minutes = ref(30);
+export function useWakeTimer(duration: Readonly<Ref<DurationChoice>>, onEnd: () => void) {
   const state = ref<State>("idle");
+  const clock = shallowRef<Clock | null>(null);
   const seconds = ref(0);
   const unavailable = ref("");
-  const notice = computed(() => messages[state.value] ?? "");
-  const running = computed(() => activeLabels[state.value] !== undefined);
-  const status = computed(() => activeLabels[state.value] ?? "Keep your screen awake");
+  const running = computed(() => !["idle", "finished", "denied"].includes(state.value));
+  const deadline = computed(() => clock.value?.deadline ?? null);
   const display = computed(() => {
     if (running.value) return formatTime(seconds.value);
-    return minutes.value ? formatTime(minutes.value * 60) : "∞";
+    const { minutes } = duration.value;
+    return minutes ? formatTime(minutes * 60) : "∞";
   });
 
-  let clock: Clock | null = null;
   let tick: number | undefined;
   let lock: WakeLockSentinel | null = null;
   let generation = 0;
 
-  function selectDuration(value: number) {
-    if (running.value) return;
-    minutes.value = value;
-    state.value = "idle";
-  }
+  watch(duration, () => {
+    if (!running.value) state.value = "idle";
+  });
 
   function release() {
     // Invalidate pending requests before releasing the current lock.
@@ -50,26 +35,36 @@ export function useWakeTimer() {
   function end(next: "idle" | "finished") {
     window.clearTimeout(tick);
     release();
-    clock = null;
     state.value = next;
+    const started = clock.value !== null;
+    clock.value = null;
+    if (started) onEnd();
   }
+
   function stop() {
     end("idle");
   }
 
   function sync() {
     window.clearTimeout(tick);
-    if (!clock) return;
+    if (!clock.value) return;
     const now = Date.now();
-    const { startedAt, deadline } = clock;
+    const { startedAt, deadline } = clock.value;
     seconds.value = sessionSeconds(startedAt, deadline, now);
     if (deadline !== null && seconds.value === 0) return end("finished");
+
+    // A hidden tab only needs an expiry alarm. Recalculate from wall time on return.
+    if (document.hidden) {
+      if (deadline !== null) tick = window.setTimeout(sync, deadline - now);
+      return;
+    }
     tick = window.setTimeout(sync, 1000 - ((now - startedAt) % 1000));
   }
 
   function extend() {
-    if (!clock || clock.deadline === null) return;
-    clock.deadline += 5 * minuteMs;
+    if (!clock.value || clock.value.deadline === null || state.value !== "active") return;
+    if (clock.value.deadline <= Date.now()) return end("finished");
+    clock.value = { ...clock.value, deadline: clock.value.deadline + 5 * minuteMs };
     sync();
   }
 
@@ -85,9 +80,10 @@ export function useWakeTimer() {
       { once: true },
     );
     // Start on the first grant only. A returning tab keeps the original deadline.
-    if (!clock) {
+    if (!clock.value) {
       const startedAt = Date.now();
-      clock = { startedAt, deadline: minutes.value ? startedAt + minutes.value * minuteMs : null };
+      const { minutes } = duration.value;
+      clock.value = { startedAt, deadline: minutes ? startedAt + minutes * minuteMs : null };
     }
     state.value = "active";
     sync();
@@ -105,17 +101,20 @@ export function useWakeTimer() {
       if (acquired.released) state.value = "interrupted";
       else activate(acquired);
     } catch {
-      if (ticket === generation) state.value = clock ? "interrupted" : "denied";
+      if (ticket === generation) state.value = clock.value ? "interrupted" : "denied";
     }
   }
 
   function start() {
     if (unavailable.value || running.value) return;
-    seconds.value = minutes.value * 60;
+    seconds.value = duration.value.minutes * 60;
     void acquire();
   }
+
   function retry() {
-    if (state.value === "interrupted") void acquire();
+    if (state.value !== "interrupted") return;
+    sync();
+    if (running.value) void acquire();
   }
 
   function visibilityChanged() {
@@ -141,14 +140,11 @@ export function useWakeTimer() {
   });
 
   return {
-    minutes: readonly(minutes),
     state: readonly(state),
     display,
-    status,
+    deadline,
     running,
-    notice,
     unavailable: readonly(unavailable),
-    selectDuration,
     start,
     stop,
     retry,

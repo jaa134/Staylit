@@ -29,7 +29,7 @@ export function useLakeAudio() {
   const sound = ref(false);
   const failed = ref(false);
 
-  function close() {
+  function stopSound() {
     void context?.close();
     context = undefined;
     sound.value = false;
@@ -37,16 +37,18 @@ export function useLakeAudio() {
 
   async function toggleSound() {
     failed.value = false;
-    if (context) return close();
+    if (context) return stopSound();
+    let ctx: AudioContext | undefined;
     try {
-      const ctx = new AudioContext();
+      ctx = new AudioContext();
       context = ctx;
       await ctx.resume();
       if (ctx !== context) return;
       startWaves(ctx);
       sound.value = true;
     } catch {
-      close();
+      if (ctx !== context) return;
+      stopSound();
       failed.value = true;
     }
   }
@@ -67,6 +69,6 @@ export function useLakeAudio() {
       tone.stop(time + 0.65);
     });
   }
-  onBeforeUnmount(close);
-  return { sound, toggleSound, cue, failed };
+  onBeforeUnmount(stopSound);
+  return { sound, toggleSound, stopSound, cue, failed };
 }

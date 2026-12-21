@@ -1,26 +1,18 @@
 <script setup lang="ts">
   import { Clock3, Infinity as InfinityIcon } from "@lucide/vue";
-  const props = defineProps<{ minutes: number; custom: boolean }>();
-  const emit = defineEmits<{ select: [minutes: number, custom: boolean] }>();
-  const choices = [
-    { value: 15, label: "15 min" },
-    { value: 30, label: "30 min" },
-    { value: 60, label: "1 hr" },
-    { value: 120, label: "2 hr" },
-    { value: 0, label: "Until stopped" },
-  ];
+  const duration = defineModel<DurationChoice>({ required: true });
   const hours = ref<number | string>(0);
   const mins = ref<number | string>(30);
   const total = computed(() => toMinutes(hours.value, mins.value));
   const durationDialog = useTemplateRef("durationDialog");
   function openCustom() {
-    hours.value = Math.floor(props.minutes / 60);
-    mins.value = props.minutes % 60;
+    hours.value = Math.floor(duration.value.minutes / 60);
+    mins.value = duration.value.minutes % 60;
     durationDialog.value?.open();
   }
   function applyCustom() {
     if (total.value === null) return;
-    emit("select", total.value, true);
+    duration.value = { minutes: total.value, custom: true };
     durationDialog.value?.close();
   }
 </script>
@@ -32,17 +24,17 @@
     aria-label="Session duration"
   >
     <button
-      v-for="option in choices"
+      v-for="option in durationPresets"
       :key="option.value"
       :aria-label="option.label"
-      :aria-pressed="!custom && minutes === option.value"
+      :aria-pressed="!duration.custom && duration.minutes === option.value"
       :title="option.value === 0 ? option.label : undefined"
-      @click="emit('select', option.value, false)"
+      @click="duration = { minutes: option.value, custom: false }"
     >
       <template v-if="option.value">{{ option.label }}</template><InfinityIcon v-else />
     </button>
     <button
-      :aria-pressed="custom"
+      :aria-pressed="duration.custom"
       aria-haspopup="dialog"
       @click="openCustom"
     >

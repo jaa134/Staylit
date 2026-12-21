@@ -1,21 +1,48 @@
 <script setup lang="ts">
-  import { Infinity as InfinityIcon, Play, Plus, Square } from "@lucide/vue";
+  import { Clock3, Infinity as InfinityIcon, Play, Plus, RefreshCw, Square } from "@lucide/vue";
+
   const props = defineProps<{ playing: boolean }>();
-  const { minutes, display, state, status, running, start, stop, retry, extend, notice, unavailable, selectDuration } =
-    useWakeTimer();
-  const custom = ref(false);
-  function select(value: number, isCustom: boolean) {
-    selectDuration(value);
-    custom.value = isCustom;
-  }
-  const feedback = computed(() => {
-    if (props.playing && !running.value && state.value !== "finished") return "";
-    return notice.value || unavailable.value;
+  const duration = defineModel<DurationChoice>({ required: true });
+  const emit = defineEmits<{ end: [] }>();
+  const { display, state, deadline, running, start, stop, retry, extend, unavailable } = useWakeTimer(duration, () =>
+    emit("end"),
+  );
+
+  const headline = "Keep your screen awake";
+  const labels = {
+    idle: headline,
+    requesting: "Requesting wake lock…",
+    active: "Screen awake",
+    hidden: "Wake lock paused",
+    interrupted: "Screen may sleep",
+    finished: "Time’s up",
+    denied: headline,
+  };
+  const status = computed(() => labels[state.value]);
+  const endTime = computed(() =>
+    deadline.value === null
+      ? null
+      : new Date(deadline.value).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }),
+  );
+  const timerLabel = computed(() => {
+    if (!duration.value.minutes) return running.value ? "Elapsed time" : "Until stopped";
+    return running.value ? "Time remaining" : "Selected duration";
   });
+  const feedback = computed(() => {
+    if (props.playing) return state.value === "finished" ? "Time’s up. Your screen can sleep again." : "";
+    if (state.value === "denied")
+      return "Couldn’t keep the screen awake. Check power saving and browser permissions, then try again.";
+    return unavailable.value;
+  });
+  const stopLabel = computed(() => (state.value === "requesting" ? "Cancel" : "Stop session"));
 
   useHead({
-    title: () =>
-      running.value ? display.value + " · " + status.value + " – Staylit" : "Staylit – Keep your screen awake",
+    title: () => {
+      if (state.value === "finished") return "Time’s up – Staylit";
+      if (!running.value) return "Staylit – " + headline;
+      if (state.value === "hidden") return status.value + " – Staylit";
+      return display.value + " · " + status.value + " – Staylit";
+    },
   });
 </script>
 
@@ -31,7 +58,7 @@
       </h1>
       <div
         role="timer"
-        :aria-label="minutes ? 'Time remaining' : running ? 'Elapsed time' : 'Until stopped'"
+        :aria-label="timerLabel"
         class="time"
         :class="{ long: display.length > 5 }"
       >
@@ -39,59 +66,64 @@
           v-if="display === '∞'"
           :stroke-width="2.3"
         />
-        <template v-else
-          ><span
+        <template v-else>
+          <span
             v-for="(digit, i) in display"
             :key="i"
             :class="{ separator: digit === ':' }"
             >{{ digit }}</span
-          ></template
-        >
+          >
+        </template>
       </div>
       <DurationPicker
         v-if="!running"
-        :minutes="minutes"
-        :custom="custom"
-        @select="select"
+        v-model="duration"
       />
       <div
         v-else
         class="session-details"
       >
-        <template v-if="state === 'interrupted'">
+        <div
+          v-if="state === 'active'"
+          class="session-summary glass"
+        >
+          <Clock3 v-if="endTime" /><InfinityIcon v-else />
+          <div>
+            <strong>{{ endTime ? "Ends at " + endTime : "Counting up" }}</strong>
+            <span>Keep this tab visible</span>
+          </div>
           <button
-            class="glass small"
-            @click="retry"
-          >
-            Retry wake lock
-          </button>
-        </template>
-        <template v-else-if="state === 'active'">
-          <span>{{ minutes ? "Keep this tab visible" : "Counting up · Keep this tab visible" }}</span>
-          <button
-            v-if="minutes"
+            v-if="endTime"
             aria-label="Add 5 minutes"
-            class="glass small"
+            class="small"
             @click="extend"
           >
-            <Plus />5 min
+            <Plus />5 minutes
           </button>
-        </template>
+        </div>
+        <div
+          v-else-if="state === 'interrupted'"
+          class="session-summary glass"
+        >
+          Wake lock lost
+          <button
+            aria-label="Retry wake lock"
+            class="small"
+            @click="retry"
+          >
+            <RefreshCw />Retry
+          </button>
+        </div>
       </div>
       <button
-        v-if="!running"
         class="cta"
         :disabled="!!unavailable"
-        @click="start"
+        @click="running ? stop() : start()"
       >
-        <Play fill="currentColor" /> Start session
-      </button>
-      <button
-        v-else
-        class="cta"
-        @click="stop()"
-      >
-        <Square fill="currentColor" />{{ state === "requesting" ? "Cancel" : "Stop session" }}
+        <template v-if="running"><Square fill="currentColor" />{{ stopLabel }}</template>
+        <template v-else
+          ><Play fill="currentColor" />{{ state === "finished" ? "Start again" : "Start session" }}</template
+        >
       </button>
     </template>
     <template v-else>
@@ -100,14 +132,26 @@
         v-if="running"
         class="game-timer glass"
       >
-        <i
-          v-if="state === 'active'"
-          class="live"
-        ></i
-        >{{ status }} · {{ display }}
+        <span aria-live="polite"
+          ><i
+            v-if="state === 'active'"
+            class="live"
+          ></i
+          >{{ state === "interrupted" ? "Wake lock lost" : status }}</span
+        >
         <button
-          aria-label="Stop session"
-          @click="stop()"
+          v-if="state === 'interrupted'"
+          class="retry"
+          aria-label="Retry wake lock"
+          @click="retry"
+        >
+          <RefreshCw />Retry
+        </button>
+        <template v-else> · {{ display }}</template>
+        <button
+          :aria-label="stopLabel"
+          :title="stopLabel"
+          @click="stop"
         >
           <Square fill="currentColor" />
         </button>

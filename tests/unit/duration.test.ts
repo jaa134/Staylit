@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatTime, sessionSeconds, toMinutes } from "../../app/utils/duration";
+import { formatTime, isDurationChoice, sessionSeconds, toMinutes } from "../../app/utils/duration";
 
 test("countdowns switch formats at the hour", () => {
   assert.equal(formatTime(0), "00:00");
@@ -32,4 +32,25 @@ test("remaining time is aligned to the deadline even if the browser suspended ca
   assert.equal(sessionSeconds(1000, 61000, 60999), 1);
   assert.equal(sessionSeconds(1000, 61000, 87000), 0);
   assert.equal(sessionSeconds(1000, null, 6999), 5);
+});
+
+test("only restore valid saved durations, including the open-ended preset", () => {
+  for (const choice of [
+    { minutes: 0, custom: false },
+    { minutes: 1440, custom: true },
+    { minutes: 15, custom: true },
+  ])
+    assert.ok(isDurationChoice(choice));
+  for (const choice of [
+    null,
+    30,
+    {},
+    { minutes: "30", custom: false },
+    { minutes: 0, custom: true },
+    { minutes: 1441, custom: true },
+    { minutes: 1.5, custom: true },
+    { minutes: 31, custom: false },
+    { minutes: 30, custom: "no" },
+  ])
+    assert.equal(isDurationChoice(choice), false);
 });
