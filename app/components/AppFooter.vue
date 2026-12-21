@@ -4,6 +4,7 @@
   const playing = defineModel<boolean>("playing", { required: true });
   const sceneKey = defineModel<LakeSceneName>("scene", { required: true });
   const gameButton = useTemplateRef<HTMLButtonElement>("gameButton");
+  const activeDialog = useActiveDialog();
   const icons = { sunset: Sunset, moonrise: MoonStar, daybreak: Sunrise };
   const sceneIndex = computed(() => lakeScenes.findIndex((scene) => scene.key === sceneKey.value));
   const currentScene = computed(() => lakeScenes[sceneIndex.value] ?? lakeScenes[0]);
@@ -16,7 +17,7 @@
     playing.value = !playing.value;
   }
   function onKey(event: KeyboardEvent) {
-    if (event.key === "Escape" && playing.value && !document.querySelector("dialog[open]")) toggleGame();
+    if (event.key === "Escape" && playing.value && !activeDialog.value) toggleGame();
   }
   onMounted(() => document.addEventListener("keydown", onKey));
   onBeforeUnmount(() => document.removeEventListener("keydown", onKey));

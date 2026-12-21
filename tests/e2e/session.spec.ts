@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { button, openStaylit } from "../support/staylit";
 import { checkSpacing } from "../layout/spacing";
-import { captureAudio } from "./audio";
-import { mockLock } from "./wake-lock";
+import { captureAudio } from "../support/audio";
+import { mockLock } from "../support/wake-lock";
 
 test("native screen wake lock can start, extend and stop", async ({ page, browserName, context }) => {
   // The Chromium headless shell prompts for this permission by default.
@@ -254,4 +254,45 @@ test("when storage is blocked a session still works", async ({ page }) => {
   await button(page, "Stop session").click();
   expect(errors).toEqual([]);
   expect(await lock.events()).toEqual(["screen", "release"]);
+});
+
+test("a stalled start can be retried and a late grant cannot replace the new lock", async ({ page }) => {
+  const lock = await mockLock(page, { deferred: true });
+  await page.clock.install();
+  await openStaylit(page);
+  await button(page, "Start session").click();
+  await page.clock.fastForward(10_000);
+  await expect(page.getByText("Request timed out")).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText("30:00");
+  await button(page, "Retry wake lock").click();
+  await lock.grant(1);
+  await expect(page.getByRole("heading")).toHaveText("Screen awake");
+  await lock.grant();
+  expect(await lock.events()).toEqual(["screen", "screen", "release"]);
+  await page.clock.fastForward(60_000);
+  await expect(page.getByRole("timer")).toHaveText(/29:00|28:59/);
+  await expect(page.getByRole("heading")).toHaveText("Screen awake");
+  await button(page, "Stop session").click();
+  expect(await lock.events()).toEqual(["screen", "screen", "release", "release"]);
+});
+
+test("a stalled return can be retried from fishing without extending the session", async ({ page }) => {
+  const lock = await mockLock(page, { deferred: true });
+  await page.clock.install();
+  await openStaylit(page);
+  await button(page, "Start session").click();
+  await lock.grant();
+  await button(page, "Go fishing").click();
+  await lock.setHidden(true);
+  await page.clock.fastForward(60_000);
+  await lock.setHidden(false);
+  await page.clock.fastForward(10_000);
+  await expect(page.getByText("Request timed out")).toBeVisible();
+  await lock.grant();
+  await button(page, "Retry wake lock").click();
+  await lock.grant();
+  await expect(page.locator(".game-timer")).toContainText(/28:(50|49)/);
+  await page.clock.fastForward(29 * 60_000);
+  await expect(page.getByText(/Time’s up/)).toBeVisible();
+  expect(await lock.events()).toEqual(["screen", "release", "screen", "release", "screen", "release"]);
 });

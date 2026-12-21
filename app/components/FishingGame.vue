@@ -5,13 +5,10 @@
     cue: [event: FishingCue];
   }>();
   const actionButton = useTemplateRef<HTMLButtonElement>("actionButton");
-  const phase = ref<"ready" | "waiting" | "bite" | "early" | "late" | "caught">("ready");
-  // The collection survives view switches. A cast belongs to this visit only.
-  const collection = useState("fish-collection", () => ({
-    total: 0,
-    discovered: new Set<number>(),
-  }));
-  const lastCatch = ref("");
+  const { phase, canReel, lastCatch, collection, reel } = useFishingGame(
+    (line) => emit("line", line),
+    (cue) => emit("cue", cue),
+  );
   const title = computed(() => {
     switch (phase.value) {
       case "waiting":
@@ -28,49 +25,13 @@
         return "Go fishing";
     }
   });
-  const canReel = computed(() => phase.value === "waiting" || phase.value === "bite");
   const actionLabel = computed(() => {
     if (phase.value === "waiting") return "Reel in";
     if (phase.value === "bite") return "Reel in!";
     return phase.value === "ready" ? "Cast line" : "Cast again";
   });
 
-  let timeout: number;
-  let biteEnds = 0;
-  function cast() {
-    phase.value = "waiting";
-    emit("line", "cast");
-    timeout = window.setTimeout(bite, 1800 + Math.random() * 3400);
-  }
-  function bite() {
-    phase.value = "bite";
-    emit("line", "bite");
-    emit("cue", "bite");
-    biteEnds = performance.now() + 3000;
-    timeout = window.setTimeout(() => finish("late"), 3000);
-  }
-  function finish(result: "early" | "late" | "caught") {
-    window.clearTimeout(timeout);
-    phase.value = result;
-    emit("line", "idle");
-    if (result === "caught") {
-      const index = pickFish(Math.random());
-      lastCatch.value = fishSpecies[index]!.name;
-      collection.value.total++;
-      collection.value.discovered.add(index);
-      emit("cue", "caught");
-    }
-  }
-  function reel() {
-    if (phase.value === "waiting") return finish("early");
-    if (phase.value === "bite") return finish(performance.now() > biteEnds ? "late" : "caught");
-    cast();
-  }
   onMounted(() => actionButton.value?.focus({ preventScroll: true }));
-  onBeforeUnmount(() => {
-    window.clearTimeout(timeout);
-    emit("line", "idle");
-  });
 </script>
 
 <template>
@@ -114,7 +75,6 @@
     align-items: center;
     flex-direction: column;
     gap: 1rem;
-    text-align: center;
   }
   .collection {
     display: flex;
@@ -139,7 +99,6 @@
     margin: 0.25em 0;
   }
   .fishing p {
-    margin: 0;
     text-wrap: balance;
   }
   .hook {

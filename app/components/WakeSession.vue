@@ -15,6 +15,7 @@
     active: "Screen awake",
     hidden: "Wake lock paused",
     interrupted: "Screen may sleep",
+    timeout: "Screen may sleep",
     finished: "Time’s up",
     denied: headline,
   };
@@ -33,6 +34,11 @@
     if (state.value === "denied")
       return "Couldn’t keep the screen awake. Check power saving and browser permissions, then try again.";
     return unavailable.value;
+  });
+  const retryMessage = computed(() => {
+    if (state.value === "timeout") return "Request timed out";
+    if (state.value === "interrupted") return "Wake lock lost";
+    return "";
   });
   const stopLabel = computed(() => (state.value === "requesting" ? "Cancel" : "Stop session"));
 
@@ -102,10 +108,10 @@
           </button>
         </div>
         <div
-          v-else-if="state === 'interrupted'"
+          v-else-if="retryMessage"
           class="session-summary glass"
         >
-          Wake lock lost
+          {{ retryMessage }}
           <button
             aria-label="Retry wake lock"
             class="small"
@@ -137,10 +143,10 @@
             v-if="state === 'active'"
             class="live"
           ></i
-          >{{ state === "interrupted" ? "Wake lock lost" : status }}</span
+          >{{ retryMessage || status }}</span
         >
         <button
-          v-if="state === 'interrupted'"
+          v-if="retryMessage"
           class="retry"
           aria-label="Retry wake lock"
           @click="retry"
