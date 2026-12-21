@@ -1,6 +1,18 @@
 {
   "name": "staylit",
-  "description": "A screen wake timer with a quiet lake and a fishing game.",
+  "description": "Keep your screen awake with a browser timer. Watch the sunset over a pixel-art lake, listen to the waves, or try to catch the golden koi.",
+  "keywords": [
+    "keep-awake",
+    "screen-wake-lock-api",
+    "timer",
+    "pixel-art",
+    "ambient-sounds",
+    "fishing-game",
+    "nuxt",
+    "vue",
+    "typescript",
+    "playwright"
+  ],
   "homepage": "https://staylit.jacob-alspaw.com/",
   "repository": "github:jaa134/Staylit",
   "bugs": "https://github.com/jaa134/Staylit/issues",
