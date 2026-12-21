@@ -106,9 +106,9 @@ jobs:
       - name: Publish the verified site to production
         id: publish
         run: bash hosting/publish-production.sh
-      # Set HOSTINGER_URL after connecting the production branch in hPanel.
+      # The first publication creates the branch that Hostinger needs for setup.
       - name: Wait for Hostinger to serve this build
-        if: steps.publish.outputs.first_release != 'true' && vars.HOSTINGER_URL != ''
+        if: steps.publish.outputs.first_release != 'true'
         env:
-          HOSTINGER_URL: ${{ vars.HOSTINGER_URL }}
+          HOSTINGER_URL: ${{ vars.HOSTINGER_URL || 'https://staylit.jacob-alspaw.com/' }}
         run: node hosting/verify-release.mjs --live

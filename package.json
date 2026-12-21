@@ -1,6 +1,7 @@
 {
   "name": "staylit",
   "description": "A screen wake timer with a quiet lake and a fishing game.",
+  "homepage": "https://staylit.jacob-alspaw.com/",
   "repository": "github:jaa134/Staylit",
   "bugs": "https://github.com/jaa134/Staylit/issues",
   "private": true,

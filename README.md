@@ -4,7 +4,7 @@
 
 **Keep your screen awake without changing your sleep settings.** Pick a duration, start a session, and leave the lake in view. Listen to the water, watch the stars, or try to catch the golden koi.
 
-[Run locally](#run-locally) · [How it works](#how-it-works) · [Go fishing](#go-fishing) · [Development](docs/development.md) · [Deploy](#deploy)
+**[Open Staylit](https://staylit.jacob-alspaw.com/)** · [Run locally](#run-locally) · [How it works](#how-it-works) · [Go fishing](#go-fishing) · [Development](docs/development.md) · [Deploy](#deploy)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/images/staylit-small.webp">
@@ -65,6 +65,6 @@ See the [development guide](docs/development.md) for individual commands, a map 
 
 ## Deploy
 
-After a push to `main` passes [CI](.github/workflows/ci.yml), GitHub Actions publishes the tested static files to [`production`](https://github.com/jaa134/Staylit/tree/production). Hostinger can pull that branch. The [hosting guide](hosting/README.md) covers the initial connection, live verification, rollback, and other static hosts.
+After a push to `main` passes [CI](.github/workflows/ci.yml), GitHub Actions publishes the tested static files to [`production`](https://github.com/jaa134/Staylit/tree/production). Hostinger pulls that branch, then CI checks the [live site](https://staylit.jacob-alspaw.com/) against the build. The [hosting guide](hosting/README.md) covers the initial connection, live verification, rollback, and other static hosts.
 
 [Report a bug](https://github.com/jaa134/Staylit/issues/new?template=bug_report.yml) · [Suggest an improvement](https://github.com/jaa134/Staylit/issues/new?template=suggestion.yml) · [Font and icon licenses](public/notices.txt)
