@@ -1,14 +1,17 @@
 <script setup lang="ts">
   import { Fish, RotateCcw } from "@lucide/vue";
-  const props = defineProps<{ catches: number[] }>();
   const emit = defineEmits<{
     line: [state: FishingLine];
-    catch: [index: number];
     cue: [event: FishingCue];
   }>();
   const actionButton = useTemplateRef<HTMLButtonElement>("actionButton");
   const phase = ref<"ready" | "waiting" | "bite" | "early" | "late" | "caught">("ready");
-  const discovered = computed(() => new Set(props.catches));
+  // The collection survives view switches. A cast belongs to this visit only.
+  const collection = useState("fish-collection", () => ({
+    total: 0,
+    discovered: new Set<number>(),
+  }));
+  const lastCatch = ref("");
   const title = computed(() => {
     switch (phase.value) {
       case "waiting":
@@ -20,7 +23,7 @@
       case "late":
         return "It got away!";
       case "caught":
-        return "Caught " + fishSpecies[props.catches.at(-1) ?? 0]?.name + "!";
+        return "Caught " + lastCatch.value + "!";
       default:
         return "Go fishing";
     }
@@ -51,7 +54,10 @@
     phase.value = result;
     emit("line", "idle");
     if (result === "caught") {
-      emit("catch", pickFish(Math.random()));
+      const index = pickFish(Math.random());
+      lastCatch.value = fishSpecies[index]!.name;
+      collection.value.total++;
+      collection.value.discovered.add(index);
       emit("cue", "caught");
     }
   }
@@ -77,12 +83,14 @@
         v-for="(fish, i) in fishSpecies"
         :key="fish.name"
         :src="'/art/fish-' + i + '.png'"
-        :class="{ unknown: !discovered.has(i) }"
-        :title="discovered.has(i) ? fish.name : 'Undiscovered fish'"
-        :alt="discovered.has(i) ? fish.name : 'Undiscovered fish'"
+        :class="{ unknown: !collection.discovered.has(i) }"
+        :title="collection.discovered.has(i) ? fish.name : 'Undiscovered fish'"
+        :alt="collection.discovered.has(i) ? fish.name : 'Undiscovered fish'"
       />
     </div>
-    <p class="total">{{ catches.length }} caught · {{ discovered.size }} of {{ fishSpecies.length }} species</p>
+    <p class="total">
+      {{ collection.total }} caught · {{ collection.discovered.size }} of {{ fishSpecies.length }} species
+    </p>
     <div role="status">
       <h1>{{ title }}</h1>
       <p v-if="phase === 'bite'">Reel in before the fish escapes.</p>

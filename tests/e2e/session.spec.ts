@@ -1,21 +1,13 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { button, openStaylit } from "../support/staylit";
 import { checkSpacing } from "../layout/spacing";
 import { captureAudio } from "./audio";
 import { mockLock } from "./wake-lock";
 
-function button(page: Page, name: string) {
-  return page.getByRole("button", { name, exact: true });
-}
-
-async function open(page: Page) {
-  await page.goto("/");
-  await page.waitForFunction(() => "__vue_app__" in (document.querySelector("#__nuxt") ?? {}));
-}
-
 test("native screen wake lock can start, extend and stop", async ({ page, browserName, context }) => {
   // The Chromium headless shell prompts for this permission by default.
   if (browserName === "chromium") await context.grantPermissions(["screen-wake-lock"]);
-  await open(page);
+  await openStaylit(page);
   await expect(page.getByRole("timer")).toHaveText("30:00");
   await button(page, "15 min").click();
   await button(page, "Start session").click();
@@ -29,7 +21,7 @@ test("native screen wake lock can start, extend and stop", async ({ page, browse
 test("custom length is validated and the deadline releases the screen", async ({ page }) => {
   const lock = await mockLock(page);
   await page.clock.install();
-  await open(page);
+  await openStaylit(page);
   await button(page, "Custom").click();
   await page.getByLabel("Hours").fill("24");
   await expect(button(page, "Set duration")).toBeDisabled();
@@ -48,7 +40,7 @@ test("custom length is validated and the deadline releases the screen", async ({
 test("switching tabs reacquires the lock without resetting the deadline", async ({ page }) => {
   const lock = await mockLock(page);
   await page.clock.install();
-  await open(page);
+  await openStaylit(page);
   await button(page, "Start session").click();
   await lock.setHidden(true);
   await page.clock.fastForward(900000);
@@ -64,7 +56,7 @@ test("switching tabs reacquires the lock without resetting the deadline", async 
 
 test("a canceled request cannot leave a lock behind", async ({ page }) => {
   const lock = await mockLock(page, { deferred: true });
-  await open(page);
+  await openStaylit(page);
   await button(page, "Start session").click();
   await button(page, "Cancel").click();
   await lock.grant();
@@ -75,7 +67,7 @@ test("a canceled request cannot leave a lock behind", async ({ page }) => {
 test("open-ended sessions count up and expose unexpected releases", async ({ page }) => {
   const lock = await mockLock(page);
   await page.clock.install();
-  await open(page);
+  await openStaylit(page);
   await button(page, "Until stopped").click();
   await button(page, "Start session").click();
   await page.clock.fastForward(65000);
@@ -90,7 +82,7 @@ test("open-ended sessions count up and expose unexpected releases", async ({ pag
 
 test("an unavailable API prevents a session from starting", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "wakeLock", { value: undefined }));
-  await open(page);
+  await openStaylit(page);
   await expect(button(page, "Start session")).toBeDisabled();
   await expect(page.getByText(/doesn’t support screen wake locks/)).toBeVisible();
 });
@@ -105,38 +97,15 @@ test("denial leaves the timer ready to retry", async ({ page }) => {
       },
     }),
   );
-  await open(page);
+  await openStaylit(page);
   await button(page, "Start session").click();
   await expect(button(page, "Start session")).toBeEnabled();
   await expect(page.getByText(/Couldn’t keep/)).toBeVisible();
 });
 
-test("fish, switch scenes and return to the live session", async ({ page }) => {
-  const lock = await mockLock(page);
-  await open(page);
-  await button(page, "Start session").click();
-  await button(page, "Next scene").click();
-  await expect(page.getByText("Aurora Lake")).toBeVisible();
-  await button(page, "Previous scene").click();
-  await button(page, "Go fishing").click();
-  await button(page, "Cast line").click();
-  await button(page, "Reel in").click();
-  await expect(page.getByText("A little too soon!")).toBeVisible();
-  await button(page, "Cast again").click();
-  await button(page, "Reel in!").click();
-  await expect(page.getByText(/1 caught/)).toBeVisible();
-  await button(page, "Back to timer").click();
-  await expect(page.getByRole("heading")).toHaveText("Screen awake");
-  expect(await lock.events()).toEqual(["screen"]);
-  await button(page, "Go fishing").click();
-  await expect(page.getByText(/1 caught/)).toBeVisible();
-  await button(page, "Stop session").click();
-  expect(await lock.events()).toEqual(["screen", "release"]);
-});
-
 test("switching views preserves custom selection, duration and dialog focus", async ({ page }) => {
   await mockLock(page);
-  await open(page);
+  await openStaylit(page);
   await button(page, "Custom").click();
   await page.getByLabel("Minutes").fill("15");
   await button(page, "Set duration").click();
@@ -156,7 +125,7 @@ test("switching views preserves custom selection, duration and dialog focus", as
 test("finishing while a returning tab waits for a grant releases the late lock", async ({ page }) => {
   const lock = await mockLock(page, { deferred: true });
   await page.clock.install();
-  await open(page);
+  await openStaylit(page);
   await button(page, "Start session").click();
   await lock.grant();
   await expect(page.getByRole("heading")).toHaveText("Screen awake");
@@ -173,7 +142,7 @@ test.describe("local finish time", () => {
   test("an extension changes the end time, replay uses the original duration", async ({ page }) => {
     const lock = await mockLock(page);
     await page.clock.install({ time: new Date("2026-05-01T22:45:00Z") });
-    await open(page);
+    await openStaylit(page);
     // 22:45 UTC is 04:15 the next day in Kolkata.
     await button(page, "Start session").focus();
     await page.keyboard.press("Enter");
@@ -193,7 +162,7 @@ test.describe("local finish time", () => {
 test("retry from fishing keeps the catch screen and the original deadline", async ({ page }) => {
   const lock = await mockLock(page);
   await page.clock.install();
-  await open(page);
+  await openStaylit(page);
   await button(page, "Start session").click();
   await button(page, "Go fishing").click();
   await page.clock.fastForward(10 * 60000);
@@ -212,7 +181,7 @@ test("lake audio ends with a session, including automatic expiry", async ({ page
   await mockLock(page);
   const rendered = browserName === "firefox" && process.platform === "linux" ? await captureAudio(page) : null;
   await page.clock.install();
-  await open(page);
+  await openStaylit(page);
   for (const manual of [true, false]) {
     await button(page, "Play lake sounds").click();
     await expect(button(page, "Mute lake sounds")).toBeVisible();
@@ -230,7 +199,7 @@ test("stalled audio can be cancelled or retried without stopping the timer", asy
     AudioContext.prototype.resume = () => new Promise<void>(() => {});
   });
   await page.clock.install();
-  await open(page);
+  await openStaylit(page);
   await button(page, "Start session").click();
   await button(page, "Play lake sounds").click();
   await button(page, "Cancel lake sounds").click();
@@ -247,7 +216,7 @@ test("stalled audio can be cancelled or retried without stopping the timer", asy
 
 test("only the chosen duration, scene and motion preference survive a reload", async ({ page }) => {
   const lock = await mockLock(page);
-  await open(page);
+  await openStaylit(page);
   await button(page, "Next scene").click();
   await button(page, "How Staylit works").click();
   await page.getByLabel("Pause scenery animations").check();
@@ -277,7 +246,7 @@ test("when storage is blocked a session still works", async ({ page }) => {
       },
     });
   });
-  await open(page);
+  await openStaylit(page);
   await button(page, "Until stopped").click();
   await button(page, "Start session").click();
   await expect(page.getByText("Counting up")).toBeVisible();

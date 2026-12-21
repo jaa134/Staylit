@@ -3,7 +3,6 @@
   const { scene, still, duration } = usePreferences();
   const playing = ref(false);
   const line = ref<FishingLine>("idle");
-  const catches = ref<number[]>([]);
 </script>
 
 <template>
@@ -24,9 +23,7 @@
       @end="stopSound"
     >
       <FishingGame
-        :catches="catches"
         @line="line = $event"
-        @catch="catches.push($event)"
         @cue="cue"
       />
     </WakeSession>

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openStaylit } from "../support/staylit";
 
 export async function checkSpacing(page: Page) {
   const issues = await page.evaluate(() => {
@@ -66,8 +67,7 @@ export function testSpacing(sizes: Array<[number, number]>) {
     test(`timer, custom input and fishing fit ${width}×${height}`, async ({ page, context, browserName }, info) => {
       await page.setViewportSize({ width, height });
       if (browserName === "chromium") await context.grantPermissions(["screen-wake-lock"]);
-      await page.goto("/");
-      await page.waitForFunction(() => "__vue_app__" in (document.querySelector("#__nuxt") ?? {}));
+      await openStaylit(page);
       await page.evaluate(async () => {
         await document.fonts.ready;
         const lake = document.querySelector<HTMLImageElement>(".landscape");
@@ -80,6 +80,9 @@ export function testSpacing(sizes: Array<[number, number]>) {
         }
       });
       const button = (name: string) => page.getByRole("button", { name, exact: true });
+      // The optimized stylesheet must still blur stars behind the duration controls.
+      if (browserName === "chromium")
+        await expect(page.getByRole("group", { name: "Session duration" })).toHaveCSS("backdrop-filter", /^blur/);
       await checkSpacing(page);
       await info.attach("Timer", { body: await page.screenshot(), contentType: "image/png" });
       await button("Custom").click();
