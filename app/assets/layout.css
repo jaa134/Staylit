@@ -49,9 +49,12 @@ nav .glass {
   border-color: #ffffff36;
 }
 .tool-error {
-  position: absolute;
+  position: fixed;
   right: var(--edge-x);
-  top: 110%;
+  bottom: calc(max(var(--edge-y), env(safe-area-inset-bottom)) + clamp(58px, 7.5vh, 92px));
+  background: #161439ec;
+  padding: 8px 14px;
+  border-radius: 16px;
   font-size: 0.875rem;
 }
 main {

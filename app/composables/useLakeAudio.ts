@@ -24,38 +24,47 @@ function startWaves(ctx: AudioContext) {
   noise.start();
 }
 
+export type AudioState = "off" | "starting" | "playing" | "failed";
+
 export function useLakeAudio() {
   let context: AudioContext | undefined;
-  const sound = ref(false);
-  const failed = ref(false);
+  let startupTimer: number | undefined;
+  const sound = ref<AudioState>("off");
 
   function stopSound() {
-    void context?.close();
+    window.clearTimeout(startupTimer);
+    void context?.close().catch(() => {});
     context = undefined;
-    sound.value = false;
+    sound.value = "off";
+  }
+
+  function unavailable() {
+    stopSound();
+    sound.value = "failed";
   }
 
   async function toggleSound() {
-    failed.value = false;
     if (context) return stopSound();
     let ctx: AudioContext | undefined;
     try {
       ctx = new AudioContext();
       context = ctx;
+      sound.value = "starting";
+      // Without an output device some browsers leave resume() pending indefinitely.
+      startupTimer = window.setTimeout(unavailable, 5000);
       await ctx.resume();
       if (ctx !== context) return;
+      window.clearTimeout(startupTimer);
       startWaves(ctx);
-      sound.value = true;
+      sound.value = "playing";
     } catch {
-      if (ctx !== context) return;
-      stopSound();
-      failed.value = true;
+      if (ctx === context) unavailable();
     }
   }
 
   function cue(event: FishingCue) {
     const ctx = context;
-    if (!ctx || !sound.value) return;
+    if (!ctx || sound.value !== "playing") return;
     const notes = event === "caught" ? [523, 659, 784] : [660, 880];
     notes.forEach((frequency, i) => {
       const tone = ctx.createOscillator();
@@ -70,5 +79,5 @@ export function useLakeAudio() {
     });
   }
   onBeforeUnmount(stopSound);
-  return { sound, toggleSound, stopSound, cue, failed };
+  return { sound: readonly(sound), toggleSound, stopSound, cue };
 }

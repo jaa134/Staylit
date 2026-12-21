@@ -36,6 +36,8 @@ Use Node.js 24, run `npm ci`, and [install the Playwright browsers](../README.md
 
 Browser tests build and verify the static site before serving it on port 4397. They exercise real browser wake locks and simulate conditions such as permission denial, an unexpected release, and requests that finish late.
 
+The Linux runner has no audio output for Firefox. Its audio test renders the waves in memory with `OfflineAudioContext` and checks for nonzero samples on both manual stop and expiry. A separate test simulates a stalled audio request and checks that the timer keeps running.
+
 Use `npm run lint:fix` and `npm run format` for automatic fixes. Run `npm run check` before pushing.
 
 ## Verify a release on a device

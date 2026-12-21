@@ -8,7 +8,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   forbidOnly: !!process.env.CI,
-  reporter: [["list"], ["html", { open: "never" }]],
+  reporter: [[process.env.CI ? "github" : "list"], ["html", { open: "never" }]],
   use: {
     baseURL,
     trace: "retain-on-failure",

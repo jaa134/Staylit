@@ -1,11 +1,14 @@
 <script setup lang="ts">
-  import { Info, Maximize, Minimize, Volume2, VolumeX } from "@lucide/vue";
+  import { Hourglass, Info, Maximize, Minimize, Volume2, VolumeX } from "@lucide/vue";
 
-  const props = defineProps<{ sound: boolean; audioError: boolean }>();
+  const props = defineProps<{ sound: AudioState }>();
   const emit = defineEmits<{ toggleSound: [] }>();
   const still = defineModel<boolean>("still", { required: true });
   const infoDialog = useTemplateRef("infoDialog");
-  const soundLabel = computed(() => (props.sound ? "Mute lake sounds" : "Play lake sounds"));
+  const soundLabel = computed(() => {
+    if (props.sound === "starting") return "Cancel lake sounds";
+    return props.sound === "playing" ? "Mute lake sounds" : "Play lake sounds";
+  });
   const fullscreenLabel = computed(() => (fullscreen.value ? "Exit fullscreen" : "Enter fullscreen"));
 
   const fullscreen = ref(false);
@@ -49,7 +52,9 @@
         :title="soundLabel"
         @click="emit('toggleSound')"
       >
-        <Volume2 v-if="sound" /><VolumeX v-else />
+        <Hourglass v-if="sound === 'starting'" />
+        <Volume2 v-else-if="sound === 'playing'" />
+        <VolumeX v-else />
       </button>
       <button
         v-if="canExpand"
@@ -70,10 +75,10 @@
       </button>
     </nav>
     <span
-      v-if="screenError || audioError"
+      v-if="screenError || sound === 'failed'"
       role="alert"
       class="tool-error"
-      >{{ audioError ? "Audio is unavailable." : "Fullscreen is unavailable." }}</span
+      >{{ sound === "failed" ? "Audio is unavailable." : "Fullscreen is unavailable." }}</span
     >
   </header>
 

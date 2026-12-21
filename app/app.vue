@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  const { sound, toggleSound, stopSound, cue, failed } = useLakeAudio();
+  const { sound, toggleSound, stopSound, cue } = useLakeAudio();
   const { scene, still, duration } = usePreferences();
   const playing = ref(false);
   const line = ref<FishingLine>("idle");
@@ -16,7 +16,6 @@
     <AppHeader
       v-model:still="still"
       :sound="sound"
-      :audio-error="failed"
       @toggle-sound="toggleSound"
     />
     <WakeSession

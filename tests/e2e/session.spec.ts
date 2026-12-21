@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { checkSpacing } from "../layout/spacing";
+import { captureAudio } from "./audio";
 import { mockLock } from "./wake-lock";
 
 function button(page: Page, name: string) {
@@ -206,8 +208,9 @@ test("retry from fishing keeps the catch screen and the original deadline", asyn
   expect(await lock.events()).toEqual(["screen", "release", "screen", "release"]);
 });
 
-test("lake audio ends with a session, including automatic expiry", async ({ page }) => {
+test("lake audio ends with a session, including automatic expiry", async ({ page, browserName }) => {
   await mockLock(page);
+  const rendered = browserName === "firefox" && process.platform === "linux" ? await captureAudio(page) : null;
   await page.clock.install();
   await open(page);
   for (const manual of [true, false]) {
@@ -218,6 +221,28 @@ test("lake audio ends with a session, including automatic expiry", async ({ page
     else await page.clock.fastForward(31 * 60000);
     await expect(button(page, "Play lake sounds")).toBeVisible();
   }
+  if (rendered) expect(await rendered()).toEqual([true, true]);
+});
+
+test("stalled audio can be cancelled or retried without stopping the timer", async ({ page }) => {
+  await mockLock(page);
+  await page.addInitScript(() => {
+    AudioContext.prototype.resume = () => new Promise<void>(() => {});
+  });
+  await page.clock.install();
+  await open(page);
+  await button(page, "Start session").click();
+  await button(page, "Play lake sounds").click();
+  await button(page, "Cancel lake sounds").click();
+  await page.clock.fastForward(6000);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await button(page, "Play lake sounds").click();
+  await page.clock.fastForward(6000);
+  await expect(page.getByRole("alert")).toHaveText("Audio is unavailable.");
+  await page.setViewportSize({ width: 320, height: 480 });
+  await checkSpacing(page);
+  await expect(button(page, "Play lake sounds")).toBeEnabled();
+  await expect(page.getByRole("heading")).toHaveText("Screen awake");
 });
 
 test("only the chosen duration, scene and motion preference survive a reload", async ({ page }) => {

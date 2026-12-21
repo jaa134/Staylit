@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function checkSpacing(page: Page) {
+export async function checkSpacing(page: Page) {
   const issues = await page.evaluate(() => {
     const errors: string[] = [];
     const root = document.documentElement;
@@ -12,6 +12,7 @@ async function checkSpacing(page: Page) {
       : [
           ".brand",
           "nav",
+          ".tool-error",
           "main > h1",
           ".time",
           ".durations",
