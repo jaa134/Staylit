@@ -32,4 +32,6 @@ Use the arrows to change the time of day. **Go fishing** opens a game without re
 
 Install Playwright browsers once with `npx playwright install chromium firefox webkit`. The tests exercise native screen wake requests and use simulated locks for rejection, interruption, visibility and deadline scenarios.
 
+The [layout suite](tests/layout) checks 30 viewport sizes, from 320 × 480 through 5120 × 1440. It measures spacing, checks for clipped or blocked controls, and saves timer and fishing screenshots in the Playwright report. Run just these checks with `npm run test:e2e -- --project=layout`.
+
 See the [hosting guide](hosting/README.md) for GitHub Actions and Hostinger setup. Fonts and icon licenses are included in [third-party notices](public/notices.txt).

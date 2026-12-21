@@ -16,6 +16,7 @@ export default defineConfig({
     actionTimeout: 8000,
   },
   projects: [
+    { name: "layout", testDir: "./tests/layout", use: { reducedMotion: "reduce" } },
     { name: "chromium", use: { browserName: "chromium", viewport: { width: 1366, height: 820 } } },
     {
       name: "firefox",

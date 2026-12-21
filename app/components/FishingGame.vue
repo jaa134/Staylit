@@ -107,6 +107,7 @@
   }
   .collection img {
     width: clamp(36px, 11vw, 56px);
+    aspect-ratio: 26 / 16;
     image-rendering: pixelated;
   }
   .unknown {

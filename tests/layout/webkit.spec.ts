@@ -1,0 +1,19 @@
+import { test } from "@playwright/test";
+import { testSpacing } from "./spacing";
+
+test.use({ browserName: "webkit", isMobile: true, hasTouch: true });
+testSpacing([
+  [320, 480],
+  [320, 568],
+  [360, 640],
+  [375, 667],
+  [390, 844],
+  [430, 932],
+  [480, 320],
+  [568, 320],
+  [667, 375],
+  [844, 390],
+  [915, 412],
+  [768, 1024],
+  [1024, 1366],
+]);

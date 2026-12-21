@@ -23,6 +23,14 @@
   >
     <picture>
       <source
+        media="(min-aspect-ratio: 29/10)"
+        :srcset="'/art/' + scene + '-ultra.png'"
+      />
+      <source
+        media="(min-aspect-ratio: 2/1)"
+        :srcset="'/art/' + scene + '-wide.png'"
+      />
+      <source
         media="(max-aspect-ratio: 2/3)"
         :srcset="'/art/' + scene + '-mobile.png'"
       />
@@ -304,16 +312,9 @@
     }
   }
   @media (min-aspect-ratio: 19/10) {
-    .landscape {
-      height: clamp(110%, 60vw, 153%);
-      top: clamp(-34%, calc(64% - 38.4vw), -7%);
-    }
     .pier {
-      width: min(41vw, 87vh);
-      top: calc(85% - min(9.8vw, 21vh));
-    }
-    .smoke {
-      top: 69%;
+      width: 75vh;
+      top: 67%;
     }
   }
   @media (max-aspect-ratio: 7/5) {
@@ -359,6 +360,13 @@
       width: 89vw;
       top: 74%;
       right: -33%;
+    }
+  }
+  @media (max-height: 620px) and (min-width: 450px) {
+    .pier {
+      width: min(53vw, 65vh);
+      top: 66%;
+      right: 0;
     }
   }
   .still * {
