@@ -35,3 +35,9 @@ Install Playwright browsers once with `npx playwright install chromium firefox w
 The [layout suite](tests/layout) checks 30 viewport sizes, from 320 × 480 through 5120 × 1440. It measures spacing, checks for clipped or blocked controls, and saves timer and fishing screenshots in the Playwright report. Run just these checks with `npm run test:e2e -- --project=layout`.
 
 See the [hosting guide](hosting/README.md) for GitHub Actions and Hostinger setup. Fonts and icon licenses are included in [third-party notices](public/notices.txt).
+
+## Icons and sharing
+
+Run `npm run icons` with Playwright Chromium installed to regenerate the favicon set, home screen icons, and sharing images. The generator uses the [pixel sun](public/sun.svg), lake sprites and local Outfit font. The [manifest](public/site.webmanifest) provides regular and maskable icons. Apple devices also have dedicated touch icons and a monochrome Safari pinned tab.
+
+Set `HOSTINGER_URL` to the production HTTPS site root before generating the site if it differs from `https://staylit.jacob-alspaw.com/`. The static homepage includes a canonical link and absolute image URLs for the [Open Graph preview](public/social-preview.png) and [X card](public/twitter-card.png). The browser suite checks these links with JavaScript disabled.

@@ -6,7 +6,26 @@ import { setTimeout as wait } from "node:timers/promises";
 const release = resolve(process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? ".output/public");
 const read = (path) => readFileSync(join(release, path));
 const pages = ["index.html", "200.html", "404.html"];
-const staticFiles = new Set([...pages, "notices.txt", "sun.svg"]);
+const brandFiles = [
+  "favicon.svg",
+  "favicon.ico",
+  "favicon-16x16.png",
+  "favicon-32x32.png",
+  "favicon-48x48.png",
+  "apple-touch-icon.png",
+  "icons/apple-touch-icon-120.png",
+  "icons/apple-touch-icon-152.png",
+  "icons/apple-touch-icon-167.png",
+  "icons/pinned-tab.svg",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/maskable-192.png",
+  "icons/maskable-512.png",
+  "social-preview.png",
+  "twitter-card.png",
+  "site.webmanifest",
+];
+const staticFiles = new Set([...pages, ...brandFiles, "notices.txt", "sun.svg"]);
 const files = new Set();
 
 // The downloadable site and the production branch must contain only public assets.
@@ -60,7 +79,7 @@ if (process.argv.includes("--live")) {
   for (;;) {
     try {
       assert((await download("/")).includes(id), "The live homepage belongs to another build");
-      const assets = [script, style, "sun.svg", "art/sunset.png", "art/cat.png", "art/dock.png"];
+      const assets = [script, style, ...brandFiles, "sun.svg", "art/sunset.png", "art/cat.png", "art/dock.png"];
       await Promise.all(
         assets.map(async (path) => {
           assert((await download(path)).equals(read(path)), `Live asset differs at ${path}`);

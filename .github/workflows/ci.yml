@@ -51,6 +51,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+        env:
+          HOSTINGER_URL: ${{ vars.HOSTINGER_URL }}
       - name: Verify the static release
         run: npm run verify:release
       - name: Test the verified site in Chromium, Firefox and mobile WebKit

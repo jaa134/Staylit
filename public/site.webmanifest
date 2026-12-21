@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Staylit",
+  "short_name": "Staylit",
+  "lang": "en",
+  "description": "Set a timer to keep your screen awake. Watch the lake, listen to the water, or catch a few fish.",
+  "categories": ["utilities", "productivity", "games"],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#151d4a",
+  "theme_color": "#151d4a",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
