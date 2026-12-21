@@ -13,9 +13,11 @@ export function testViewports(sizes: Array<[number, number]>) {
       async function capture(view: "Timer" | "Fishing") {
         const body = await page.screenshot({ animations: "disabled" });
         await info.attach(view, { body, contentType: "image/png" });
-        // The Linux Playwright image used in CI provides the reference fonts and rendering.
-        if (process.env.CI || process.env.PLAYWRIGHT_VISUAL === "1")
-          expect.soft(body).toMatchSnapshot([browserName, `${view.toLowerCase()}-${width}x${height}.png`]);
+        if (process.env.CI || process.env.PLAYWRIGHT_VISUAL === "1") {
+          // ARM and x86 Chromium can rasterize a single mountain-edge pixel differently.
+          const file = `${view.toLowerCase()}-${width}x${height}.png`;
+          expect.soft(body).toMatchSnapshot([browserName, file], { maxDiffPixels: 1 });
+        }
       }
       await page.evaluate(async () => {
         await document.fonts.ready;

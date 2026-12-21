@@ -45,7 +45,7 @@ Use `npm run lint:fix` and `npm run format` for automatic fixes. Run `npm run ch
 
 ## Review a visual change
 
-Every layout test checks spacing, overflow, and button hit targets. It captures the timer and fishing views with reduced motion and a fixed clock. CI compares both images against [the references](../tests/layout/snapshots) for that browser and viewport. A missing or changed image fails the check.
+Every layout test checks spacing, overflow, and button hit targets. It captures the timer and fishing views with reduced motion and a fixed clock. CI compares both images against [the references](../tests/layout/snapshots) for that browser and viewport. The comparison allows a single differing pixel because Chromium can draw an artwork edge slightly differently on ARM and x86. A missing reference or a larger difference fails the check.
 
 Local `npm run check` captures the same views. To compare pixels with the fonts and browsers used by CI, start Docker and run the following commands from the repository root.
 
