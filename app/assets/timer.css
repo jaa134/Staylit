@@ -1,0 +1,242 @@
+.durations,
+.session-details {
+  display: flex;
+  align-items: center;
+}
+.live {
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  background: #87f9b9;
+  box-shadow: 0 0 14px #44ff98b8;
+  border-radius: 50%;
+  vertical-align: 0.1em;
+  margin-right: 0.5em;
+}
+.time {
+  padding-inline: 0.045em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "DM Sans Variable", sans-serif;
+  font-size: min(26vw, calc(var(--unit) * 16.8));
+  line-height: 1;
+  height: calc(var(--unit) * 18.4);
+  margin: 4px 0 calc(var(--unit) * 2.1);
+  font-weight: 550;
+  letter-spacing: normal;
+
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 5px 20px #19134524,
+    0 3px 1px #3025642e;
+}
+.time.long {
+  font-size: min(17vw, calc(var(--unit) * 14.5));
+}
+.time svg {
+  height: 1.2em;
+  width: 1.2em;
+}
+.durations,
+.session-details {
+  min-height: clamp(48px, 6.35vh, 62px);
+  justify-content: center;
+  font-size: clamp(15px, 1.82vh, 19px);
+}
+.durations {
+  padding: 5px;
+  gap: 2px;
+  background: #19153978;
+  border-color: #efe4ff54;
+  box-shadow: 0 3px 16px #1c10341a;
+}
+.durations button {
+  padding: 0 clamp(16px, 1.5vw, 29px);
+  min-height: clamp(38px, 5.1vh, 51px);
+  font-weight: 530;
+  gap: 0.38em;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.durations button:last-child svg {
+  width: 1.07em;
+  height: 1.07em;
+}
+.durations button[aria-pressed="true"] {
+  background: #fffdf6;
+  box-shadow: 0 3px 7px #140c3426;
+  color: var(--ink);
+  font-weight: 710;
+}
+.session-details {
+  gap: 16px;
+  font-weight: 600;
+  text-shadow: 0 1px 6px #1b104380;
+}
+.small {
+  padding: 10px 16px;
+  background-color: #1816338f;
+  gap: 4px;
+}
+.small svg {
+  width: 1em;
+}
+.feedback {
+  position: absolute;
+  top: calc(100% + 16px);
+  max-width: min(440px, 92vw);
+  font-size: 15px;
+  font-weight: 530;
+  text-align: center;
+}
+.feedback p {
+  background: #161439ec;
+  padding: 10px 16px;
+  border-radius: 16px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+@media (max-width: 720px) {
+  .time {
+    height: 1.14em;
+    margin: 8px 0 20px;
+    font-size: min(28vw, 17vh);
+  }
+  .time.long {
+    font-size: min(19.5vw, 15vh);
+    height: min(32vw, 19vh);
+  }
+  .durations {
+    font-size: 15px;
+    padding: 4px;
+  }
+  .durations button {
+    padding: 0 2.25vw;
+    min-height: 40px;
+  }
+  .durations button:last-child svg {
+    display: none;
+  }
+  .session-details {
+    font-size: 15px;
+  }
+}
+@media (max-width: 500px) {
+  .durations {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(324px, 100%);
+    border-radius: 26px;
+    gap: 3px;
+    padding: 5px;
+  }
+  .durations button {
+    font-size: 15px;
+  }
+  .durations button:last-child svg {
+    display: block;
+  }
+  .session-details {
+    min-height: 70px;
+  }
+  .feedback {
+    font-size: 14px;
+  }
+}
+.time span {
+  display: flex;
+  justify-content: center;
+  width: 0.65em;
+  min-width: 0;
+}
+.time span.separator {
+  width: 0.24em;
+  transform: translateY(-0.065em);
+}
+@media (max-height: 810px) and (max-width: 720px) {
+  .time,
+  .time.long {
+    height: 16vh;
+    margin: 6px 0 14px;
+  }
+  .time {
+    font-size: min(26vw, 14.5vh);
+  }
+  .time.long {
+    font-size: min(19.5vw, 12vh);
+  }
+  .durations button {
+    min-height: 36px;
+  }
+  .durations {
+    gap: 2px;
+    padding: 4px;
+  }
+  .session-details {
+    min-height: 52px;
+  }
+}
+@media (max-height: 660px) and (max-width: 500px) {
+  .time,
+  .time.long {
+    height: 13vh;
+    margin: 3px 0 9px;
+  }
+  .time {
+    font-size: 13vh;
+  }
+  .durations button {
+    min-height: clamp(30px, 6.3vh, 36px);
+    font-size: 14px;
+  }
+}
+@media (max-height: 520px) and (max-width: 500px) {
+  .time,
+  .time.long {
+    height: 12vh;
+  }
+}
+@media (max-height: 665px) and (min-width: 501px), (max-height: 475px) and (min-width: 450px) {
+  .durations {
+    display: flex;
+    width: auto;
+  }
+  .durations button:last-child svg {
+    display: none;
+  }
+  .time,
+  .time.long {
+    height: 16vh;
+    font-size: min(15vh, 16vw);
+    margin: 3px 0 2vh;
+  }
+  .durations,
+  .session-details {
+    font-size: clamp(13px, 2.65vh, 15px);
+    min-height: 38px;
+    padding: 3px;
+  }
+  .durations button {
+    padding: 0 2.1vw;
+    min-height: clamp(30px, 7vh, 38px);
+  }
+}
+@media (max-height: 475px) and (min-width: 450px) {
+  .feedback {
+    font-size: 13px;
+    top: calc(100% + 8px);
+  }
+  .feedback p {
+    padding: 6px 12px;
+  }
+}
+@media (min-width: 1920px) and (min-height: 1080px) {
+  .durations button {
+    min-height: clamp(48px, 5vh, 66px);
+  }
+  .durations,
+  .session-details {
+    font-size: clamp(18px, 1.75vh, 24px);
+  }
+}

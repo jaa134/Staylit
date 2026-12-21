@@ -1,0 +1,109 @@
+.game-timer {
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  margin-top: 24px;
+  gap: 4px;
+  font-weight: 580;
+  background: #191633bc;
+}
+.game-timer button {
+  height: 44px;
+  width: 44px;
+  font-size: 12px;
+}
+@media (max-height: 660px) and (max-width: 500px) {
+  .game-timer {
+    font-size: 14px;
+  }
+  .game-timer button {
+    height: 38px;
+  }
+}
+@media (max-height: 720px) {
+  main.gaming .fishing {
+    gap: clamp(6px, 1.35vh, 10px);
+  }
+  main.gaming .fishing h1 {
+    font-size: clamp(21px, 4.2vh, 30px);
+    margin: 0 0 5px;
+  }
+  .gaming .fishing .cta {
+    margin-top: 5px;
+  }
+  .gaming .game-timer {
+    margin-top: 14px;
+  }
+}
+@media (max-height: 600px) {
+  main.gaming .fishing {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .gaming .fishing .collection img {
+    width: clamp(28px, 6vh, 36px);
+  }
+  .gaming .game-timer {
+    margin-top: 10px;
+  }
+}
+@media (max-height: 520px) and (max-width: 500px) {
+  .game-timer {
+    font-size: 13px;
+  }
+  main.gaming .fishing h1 {
+    font-size: 19px;
+  }
+  main.gaming .fishing {
+    gap: 5px;
+  }
+}
+@media (max-height: 665px) and (min-width: 501px), (max-height: 475px) and (min-width: 450px) {
+  .game-timer {
+    font-size: 14px;
+  }
+  .game-timer button {
+    height: 36px;
+    width: 36px;
+  }
+}
+/* Place the active session beside the fishing action on short screens. */
+@media (max-height: 475px) and (min-width: 450px) {
+  main.gaming {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: clamp(6px, 2vh, 10px) 12px;
+  }
+  main.gaming .fishing {
+    display: contents;
+  }
+  .gaming .fishing > :not(button),
+  .gaming:not(:has(.game-timer)) .cta {
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+  main.gaming .fishing h1 {
+    margin-bottom: 2px;
+  }
+  .gaming .fishing .cta,
+  .gaming .game-timer {
+    margin: 0;
+  }
+  .gaming .game-timer {
+    font-size: 13px;
+  }
+  .gaming .fishing .total {
+    font-size: 13px;
+  }
+  .gaming .fishing .collection {
+    gap: 5px;
+  }
+  .gaming .fishing .collection img {
+    width: clamp(24px, 4.6vw, 32px);
+  }
+}
+@media (max-height: 410px) and (min-width: 450px) {
+  main.gaming {
+    top: 32%;
+  }
+}

@@ -6,9 +6,15 @@ export function formatTime(seconds: number) {
 }
 
 export function toMinutes(hours: number | string, minutes: number | string) {
-  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return null;
-  const total = Number(hours) * 60 + Number(minutes);
-  if (+hours < 0 || +minutes < 0 || +minutes > 59 || total < 1 || total > 1440) return null;
+  if (
+    typeof hours !== "number" ||
+    typeof minutes !== "number" ||
+    !Number.isInteger(hours) ||
+    !Number.isInteger(minutes)
+  )
+    return null;
+  const total = hours * 60 + minutes;
+  if (hours < 0 || minutes < 0 || minutes > 59 || total < 1 || total > 1440) return null;
   return total;
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  defineProps<{ scene: string; bite: boolean; cast: boolean; still: boolean }>();
+  defineProps<{ scene: LakeSceneName; line: FishingLine; still: boolean }>();
   // Fixed positions keep the first frame identical before and after hydration.
   const sparks = Array.from({ length: 36 }, (_, i) => ({
     left: ((i * 137.53) % 100) + "%",
@@ -55,7 +55,7 @@
     ></i>
     <div
       class="pier"
-      :class="{ bite, cast }"
+      :class="line"
     >
       <img
         alt=""

@@ -168,3 +168,43 @@ test("fish, switch scenes and return to the live session", async ({ page }) => {
   await button(page, "Stop session").click();
   expect(await events(page)).toEqual(["screen", "release"]);
 });
+
+test("switching views preserves custom selection, duration and dialog focus", async ({ page }) => {
+  await mockLock(page);
+  await open(page);
+  await button(page, "Custom").click();
+  await page.getByLabel("Minutes").fill("15");
+  await button(page, "Set duration").click();
+  await button(page, "Start session").click();
+  await button(page, "Add 5 minutes").click();
+  await button(page, "Go fishing").click();
+  await button(page, "How Staylit works").click();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Cast line")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Go fishing")).toBeFocused();
+  await button(page, "Stop session").click();
+  await expect(button(page, "Custom")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("timer")).toHaveText("15:00");
+});
+
+test("finishing while a returning tab waits for a grant releases the late lock", async ({ page }) => {
+  await mockLock(page, true);
+  await page.clock.install();
+  await open(page);
+  await button(page, "Start session").click();
+  await page.evaluate(() => {
+    const mock = navigator.wakeLock as unknown as { resolve: () => void };
+    mock.resolve();
+  });
+  await expect(page.getByRole("heading")).toHaveText("Screen awake");
+  await page.evaluate(() => {
+    const mock = navigator.wakeLock as unknown as { visibility: (hidden: boolean) => void };
+    mock.visibility(true);
+    mock.visibility(false);
+  });
+  await page.clock.fastForward(31 * 60 * 1000);
+  await page.evaluate(() => (navigator.wakeLock as unknown as { resolve: () => void }).resolve());
+  await expect(page.getByText(/Time’s up/)).toBeVisible();
+  expect(await events(page)).toEqual(["screen", "release", "screen", "release"]);
+});

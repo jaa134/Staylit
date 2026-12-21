@@ -1,60 +1,69 @@
 <script setup lang="ts">
   import { Fish, RotateCcw } from "@lucide/vue";
-  const emit = defineEmits<{
-    cast: [value: boolean];
-    bite: [value: boolean];
-    catch: [index: number];
-    cue: [success: boolean];
-  }>();
   const props = defineProps<{ catches: number[] }>();
-  const species = ["Ember perch", "Ripple trout", "Cherry salmon", "Twilight bass", "Leaf carp", "Golden koi"];
+  const emit = defineEmits<{
+    line: [state: FishingLine];
+    catch: [index: number];
+    cue: [event: FishingCue];
+  }>();
+  const actionButton = useTemplateRef<HTMLButtonElement>("actionButton");
   const phase = ref<"ready" | "waiting" | "bite" | "early" | "late" | "caught">("ready");
-  const last = computed(() => props.catches.at(-1) ?? 0);
-  const title = computed(
-    () =>
-      ({
-        ready: "Go fishing",
-        waiting: "Watching the float…",
-        bite: "You’ve got a bite!",
-        early: "A little too soon!",
-        late: "It got away!",
-        caught: "Caught " + species[last.value] + "!",
-      })[phase.value],
-  );
+  const discovered = computed(() => new Set(props.catches));
+  const title = computed(() => {
+    switch (phase.value) {
+      case "waiting":
+        return "Watching the float…";
+      case "bite":
+        return "You’ve got a bite!";
+      case "early":
+        return "A little too soon!";
+      case "late":
+        return "It got away!";
+      case "caught":
+        return "Caught " + fishSpecies[props.catches.at(-1) ?? 0]?.name + "!";
+      default:
+        return "Go fishing";
+    }
+  });
+  const canReel = computed(() => phase.value === "waiting" || phase.value === "bite");
+  const actionLabel = computed(() => {
+    if (phase.value === "waiting") return "Reel in";
+    if (phase.value === "bite") return "Reel in!";
+    return phase.value === "ready" ? "Cast line" : "Cast again";
+  });
+
   let timeout: number;
   let biteEnds = 0;
-  function change(next: typeof phase.value) {
-    phase.value = next;
-    emit("cast", next === "waiting" || next === "bite");
-    emit("bite", next === "bite");
+  function cast() {
+    phase.value = "waiting";
+    emit("line", "cast");
+    timeout = window.setTimeout(bite, 1800 + Math.random() * 3400);
   }
-  function reel() {
+  function bite() {
+    phase.value = "bite";
+    emit("line", "bite");
+    emit("cue", "bite");
+    biteEnds = performance.now() + 3000;
+    timeout = window.setTimeout(() => finish("late"), 3000);
+  }
+  function finish(result: "early" | "late" | "caught") {
     window.clearTimeout(timeout);
-    if (phase.value === "waiting") {
-      change("early");
-    } else if (phase.value === "bite") {
-      if (performance.now() > biteEnds) return change("late");
-      const roll = Math.random();
-      const index = [0.32, 0.56, 0.74, 0.87, 0.97, 1].findIndex((upper) => roll < upper);
-      emit("catch", index);
-      change("caught");
-      emit("cue", true);
-    } else {
-      change("waiting");
-      timeout = window.setTimeout(
-        () => {
-          change("bite");
-          biteEnds = performance.now() + 3000;
-          emit("cue", false);
-          timeout = window.setTimeout(() => change("late"), 3000);
-        },
-        1800 + Math.random() * 3400,
-      );
+    phase.value = result;
+    emit("line", "idle");
+    if (result === "caught") {
+      emit("catch", pickFish(Math.random()));
+      emit("cue", "caught");
     }
   }
+  function reel() {
+    if (phase.value === "waiting") return finish("early");
+    if (phase.value === "bite") return finish(performance.now() > biteEnds ? "late" : "caught");
+    cast();
+  }
+  onMounted(() => actionButton.value?.focus({ preventScroll: true }));
   onBeforeUnmount(() => {
     window.clearTimeout(timeout);
-    change("ready");
+    emit("line", "idle");
   });
 </script>
 
@@ -65,15 +74,15 @@
       aria-label="Fish collection"
     >
       <img
-        v-for="(fish, i) in species"
-        :key="fish"
+        v-for="(fish, i) in fishSpecies"
+        :key="fish.name"
         :src="'/art/fish-' + i + '.png'"
-        :class="{ unknown: !catches.includes(i) }"
-        :title="catches.includes(i) ? fish : 'Undiscovered fish'"
-        :alt="catches.includes(i) ? fish : 'Undiscovered fish'"
+        :class="{ unknown: !discovered.has(i) }"
+        :title="discovered.has(i) ? fish.name : 'Undiscovered fish'"
+        :alt="discovered.has(i) ? fish.name : 'Undiscovered fish'"
       />
     </div>
-    <p class="total">{{ catches.length }} caught · {{ new Set(catches).size }} of 6 species</p>
+    <p class="total">{{ catches.length }} caught · {{ discovered.size }} of {{ fishSpecies.length }} species</p>
     <div role="status">
       <h1>{{ title }}</h1>
       <p v-if="phase === 'bite'">Reel in before the fish escapes.</p>
@@ -81,14 +90,13 @@
       <p v-else>Cast your line, then reel in when a fish bites.</p>
     </div>
     <button
+      ref="actionButton"
       class="cta"
       :class="{ hook: phase === 'bite' }"
       @click="reel"
     >
-      <RotateCcw v-if="phase === 'waiting' || phase === 'bite'" /><Fish v-else />
-      {{
-        phase === "waiting" ? "Reel in" : phase === "bite" ? "Reel in!" : phase === "ready" ? "Cast line" : "Cast again"
-      }}
+      <RotateCcw v-if="canReel" /><Fish v-else />
+      {{ actionLabel }}
     </button>
   </section>
 </template>
