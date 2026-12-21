@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { setTimeout as wait } from "node:timers/promises";
+import { verifyLive } from "./verify-live.mjs";
 
 const release = resolve(process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? ".output/public");
 const read = (path) => readFileSync(join(release, path));
@@ -63,34 +63,12 @@ assert(script && style, "Missing the app script or stylesheet");
 console.log(`Verified ${files.size} files for Staylit build ${id}.`);
 
 if (process.argv.includes("--live")) {
-  const site = new URL(process.env.HOSTINGER_URL);
-  assert(site.protocol === "https:" && site.href === site.origin + "/", "HOSTINGER_URL must be an HTTPS site root");
-
-  async function download(path) {
-    const url = new URL(path, site);
-    url.searchParams.set("release", id);
-    const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(15000) });
-    assert(response.ok, `${url.pathname} returned HTTP ${response.status}`);
-    return Buffer.from(await response.arrayBuffer());
-  }
-
-  // Hostinger pulls from Git asynchronously.
-  const deadline = Date.now() + 180_000;
-  for (;;) {
-    try {
-      assert((await download("/")).includes(id), "The live homepage belongs to another build");
-      const assets = [script, style, ...brandFiles, "sun.svg", "art/sunset.png", "art/cat.png", "art/dock.png"];
-      await Promise.all(
-        assets.map(async (path) => {
-          assert((await download(path)).equals(read(path)), `Live asset differs at ${path}`);
-        }),
-      );
-      console.log("Verified the live homepage, app files, icon and lake artwork.");
-      break;
-    } catch (error) {
-      if (Date.now() >= deadline) throw error;
-      console.warn(error.message, "Retrying in 10 seconds.");
-      await wait(10000);
-    }
+  const assets = [script, style, ...brandFiles, "sun.svg", "art/sunset.png", "art/cat.png", "art/dock.png"];
+  try {
+    await verifyLive({ site: process.env.HOSTINGER_URL, id, assets, read });
+    console.log("Verified the live homepage, app files, icons and lake artwork.");
+  } catch (error) {
+    if (process.env.GITHUB_ACTIONS) console.error("::error title=Live release verification::" + error.message);
+    throw error;
   }
 }

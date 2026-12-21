@@ -14,7 +14,7 @@ After publishing, CI checks [Staylit](https://staylit.jacob-alspaw.com/) against
 2. In Hostinger hPanel, connect the Git repository `https://github.com/jaa134/Staylit.git` to the empty document root of the intended HTTPS site. Choose `production` and enable automatic deployment. Configure the webhook shown by hPanel if required.
 3. Once Hostinger serves the site, confirm that a timer starts and stops. Subsequent releases wait up to three minutes for the live Nuxt build ID and compare the script, stylesheet, icon and artwork with the tested files.
 
-If a live check fails, compare the deployed Hostinger revision with the latest commit on `production` and check the webhook, site root and cache. To roll back, revert the source change on `main` and let CI publish the tested result.
+If a live check fails, see the **Live release verification** annotation in GitHub Actions. An older homepage means Hostinger may still be serving the previous build. Compare the deployed revision with `production` and check the webhook and site root. A file mismatch identifies the specific asset to check in the deployment and cache. To roll back, revert the source change on `main` and let CI publish the tested result.
 
 ## Local verification and other hosts
 
