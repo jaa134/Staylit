@@ -21,6 +21,12 @@
 - The selected duration and current deadline are separate. Extending a session leaves the next session’s duration unchanged.
 - Fishing measures only time the player can act. A hidden tab or open dialog pauses both the wait for a bite and the three-second window to reel in. Both must clear before play resumes. Leaving the lake cancels the cast and keeps the collection.
 
+## Code spacing
+
+Keep short declarations that serve the same purpose together. Leave a blank line when the work changes, such as between dialog state and timer calculations. Separate groups of controls in templates, adjacent CSS rules, and the steps of longer tests.
+
+Prettier preserves these breaks. Run `npm run lint:fix` to restore missing breaks after imports, around functions and multiline declarations, and between Vue blocks. CI checks the same rules.
+
 ## Run focused checks
 
 Use Node.js 24, run `npm ci`, and [install the Playwright browsers](../README.md#test-a-change) before the first browser run.
