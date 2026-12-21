@@ -1,0 +1,21 @@
+name: Report a bug
+description: Report a problem with the timer, display, lake sounds, or fishing.
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Describe what you did, what you expected, and what happened instead.
+      placeholder: I started a 30-minute timer, switched tabs for a minute, and returned to Staylit…
+  - type: input
+    id: environment
+    attributes:
+      label: Device and browser
+      description: Include the browser version if you know it. For layout issues, mention the orientation or window size.
+      placeholder: iPhone 15, Safari, landscape
+  - type: textarea
+    id: session
+    attributes:
+      label: What did Staylit show?
+      description: For sleep issues, include the timer status, whether the tab was visible, and whether power saving was on.
+      placeholder: The timer showed “Wake lock lost” with 26 minutes left. Selecting Retry restored “Screen awake”.

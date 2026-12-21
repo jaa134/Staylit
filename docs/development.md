@@ -4,14 +4,14 @@
 
 ## Where to make a change
 
-| Area              | Start here                                                                                                                                                                                                                    |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Session lifecycle | [useWakeTimer.ts](../app/composables/useWakeTimer.ts) requests and releases the screen, handles visibility changes, and owns the deadline. [duration.ts](../app/utils/duration.ts) validates durations and formats the clock. |
-| Timer controls    | [WakeSession.vue](../app/components/WakeSession.vue) stays mounted while the player switches views. [DurationPicker.vue](../app/components/DurationPicker.vue) handles presets and custom input.                              |
-| Saved choices     | [usePreferences.ts](../app/composables/usePreferences.ts) reads and writes `staylit.preferences` in local storage. Sound, catches, and active sessions live in memory.                                                        |
-| Scenery and sound | [LakeScene.vue](../app/components/LakeScene.vue) selects artwork by aspect ratio. [useLakeAudio.ts](../app/composables/useLakeAudio.ts) generates waves and fishing cues with Web Audio.                                      |
-| Fishing           | [FishingGame.vue](../app/components/FishingGame.vue) handles casting and the bite window. [lake.ts](../app/utils/lake.ts) maps each catch to a sprite and a probability range.                                                |
-| Layout            | [main.css](../app/assets/main.css) imports the shared styles. [spacing.ts](../tests/layout/spacing.ts) measures visible controls and attaches screenshots to the browser report.                                              |
+| Area              | Start here                                                                                                                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Session lifecycle | [useWakeTimer.ts](../app/composables/useWakeTimer.ts) requests and releases the screen, handles visibility changes, and owns the deadline. [duration.ts](../app/utils/duration.ts) validates durations and formats the clock.                          |
+| Timer controls    | [WakeSession.vue](../app/components/WakeSession.vue) stays mounted while the player switches views. [DurationPicker.vue](../app/components/DurationPicker.vue) handles presets and custom input.                                                       |
+| Saved choices     | [usePreferences.ts](../app/composables/usePreferences.ts) reads and writes `staylit.preferences` in local storage. Sound, catches, and active sessions live in memory.                                                                                 |
+| Scenery and sound | [LakeScene.vue](../app/components/LakeScene.vue) selects artwork by aspect ratio. [useLakeAudio.ts](../app/composables/useLakeAudio.ts) generates waves and fishing cues with Web Audio.                                                               |
+| Fishing           | [FishingGame.vue](../app/components/FishingGame.vue) keeps the catch count and discovered species across visits to the lake. It cancels the current cast on exit. [lake.ts](../app/utils/lake.ts) maps each catch to a sprite and a probability range. |
+| Layout            | [main.css](../app/assets/main.css) imports the shared styles. [spacing.ts](../tests/layout/spacing.ts) measures visible controls and attaches screenshots to the browser report.                                                                       |
 
 ## Session rules
 
@@ -30,6 +30,7 @@ Use Node.js 24, run `npm ci`, and [install the Playwright browsers](../README.md
 | `npm test`                                                    | Duration validation, clock calculations, and fish selection                           |
 | `npm run test:deploy`                                         | The publisher against a temporary Git remote on your machine                          |
 | `npm run test:e2e -- --project=chromium`                      | Session behavior, accessibility, and static assets in Chromium                        |
+| `npm run test:e2e -- fishing.spec.ts`                         | Catching the same species twice, missing a bite, and leaving mid-cast                 |
 | `npm run test:e2e -- --project=layout`                        | Clipping, overlapping controls, dialog spacing, and hit targets across viewport sizes |
 | `npm run test:e2e`                                            | The complete browser suite, including Firefox and mobile WebKit                       |
 | `npx playwright show-report`                                  | Open the latest report to compare screenshots and inspect failures                    |

@@ -1,6 +1,8 @@
 {
   "name": "staylit",
   "description": "A screen wake timer with a quiet lake and a fishing game.",
+  "repository": "github:jaa134/Staylit",
+  "bugs": "https://github.com/jaa134/Staylit/issues",
   "private": true,
   "type": "module",
   "scripts": {
@@ -42,6 +44,5 @@
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.4.3"
-  },
-  "repository": "github:jaa134/Staylit"
+  }
 }

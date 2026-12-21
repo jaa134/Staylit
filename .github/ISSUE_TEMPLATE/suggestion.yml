@@ -1,0 +1,13 @@
+name: Suggest an improvement
+description: Share an idea for a session, lake scene, or fishing.
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: How are you using Staylit?
+      description: Tell us what you were doing and what would make it easier or more enjoyable.
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you like to change?
+      description: Describe how you imagine it working. A sketch or screenshot is welcome.
