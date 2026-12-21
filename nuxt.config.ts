@@ -44,14 +44,14 @@ export default defineNuxtConfig({
         { rel: "canonical", href: site.href },
         { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
         ...[16, 32, 48].map((size) => ({
-          rel: "icon",
+          rel: "icon" as const,
           type: "image/png",
           sizes: size + "x" + size,
           href: "/favicon-" + size + "x" + size + ".png",
         })),
         { rel: "icon", type: "image/svg+xml", sizes: "any", href: "/favicon.svg" },
         ...[120, 152, 167].map((size) => ({
-          rel: "apple-touch-icon",
+          rel: "apple-touch-icon" as const,
           sizes: size + "x" + size,
           href: "/icons/apple-touch-icon-" + size + ".png",
         })),
