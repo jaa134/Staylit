@@ -2,6 +2,7 @@ import { test } from "@playwright/test";
 import { testViewports } from "./viewports";
 
 test.use({ browserName: "chromium" });
+
 testViewports([
   [320, 320],
   [375, 360],

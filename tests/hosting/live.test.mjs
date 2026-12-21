@@ -12,6 +12,7 @@ const release = {
 
 test("live checks wait for the homepage, retry stale files, and keep verified work", async (t) => {
   const requests = [];
+
   t.mock.method(globalThis, "fetch", async (url) => {
     requests.push(url.pathname + " " + url.searchParams.get("attempt"));
     if (requests.length === 1) return new Response("build41");
@@ -27,6 +28,7 @@ test("a failed deployment identifies the file and HTTP status", async (t) => {
   t.mock.method(globalThis, "fetch", async (url) =>
     url.pathname === "/" ? new Response(release.id) : new Response(null, { status: 503 }),
   );
+
   await assert.rejects(verifyLive({ ...release, timeoutMs: 0 }), /app\.js.*HTTP 503/);
 });
 

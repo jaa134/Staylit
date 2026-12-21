@@ -10,33 +10,42 @@ interface MockWakeLock extends WakeLock {
 export async function mockLock(page: Page, { deferred = false } = {}) {
   await page.addInitScript((deferred) => {
     const pending: Array<() => void> = [];
+
     const api = {
       history: [] as string[],
+
       resolve(index: number) {
         const [grant] = pending.splice(index, 1);
         if (!grant) throw new Error("No pending wake lock request");
         grant();
       },
+
       interrupt: () => {},
+
       visibility(hidden: boolean) {
         Object.defineProperty(document, "hidden", { value: hidden, configurable: true });
         document.dispatchEvent(new Event("visibilitychange"));
       },
+
       async request(kind: string) {
         this.history.push(kind);
         if (deferred) await new Promise<void>((done) => pending.push(done));
+
         const lock = Object.assign(new EventTarget(), {
           released: false,
+
           release: async () => {
             api.history.push("release");
             lock.released = true;
             lock.dispatchEvent(new Event("release"));
           },
         });
+
         this.interrupt = lock.release;
         return lock;
       },
     };
+
     Object.defineProperty(navigator, "wakeLock", { value: api });
   }, deferred);
 

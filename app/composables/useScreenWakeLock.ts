@@ -5,6 +5,7 @@ const requestTimeoutMs = 10_000;
 export function useScreenWakeLock() {
   const state = ref<LockState>("idle");
   const unavailable = ref("");
+
   let lock: WakeLockSentinel | null = null;
   let timeout: number | undefined;
   let generation = 0;
@@ -19,14 +20,17 @@ export function useScreenWakeLock() {
     // The browser cannot cancel a pending request. Invalidate it before a retry.
     generation++;
     window.clearTimeout(timeout);
+
     const current = lock;
     lock = null;
     state.value = next;
+
     if (current) void current.release().catch(() => {});
   }
 
   async function request() {
     if (unavailable.value || lock || state.value === "requesting") return;
+
     const ticket = ++generation;
     state.value = "requesting";
     timeout = window.setTimeout(() => release("timeout"), requestTimeoutMs);
@@ -36,6 +40,7 @@ export function useScreenWakeLock() {
       acquired = await navigator.wakeLock.request("screen");
     } catch {
       if (ticket !== generation) return;
+
       window.clearTimeout(timeout);
       state.value = "denied";
       return;
@@ -45,12 +50,16 @@ export function useScreenWakeLock() {
       void acquired.release().catch(() => {});
       return;
     }
+
     window.clearTimeout(timeout);
+
     if (acquired.released) {
       state.value = "interrupted";
       return;
     }
+
     lock = acquired;
+
     acquired.addEventListener(
       "release",
       () => {
@@ -60,6 +69,7 @@ export function useScreenWakeLock() {
       },
       { once: true },
     );
+
     state.value = "active";
   }
 

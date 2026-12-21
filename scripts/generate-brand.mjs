@@ -73,6 +73,7 @@ async function socialCard() {
     "node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2",
     "font/woff2",
   );
+
   const artwork = async (name) => dataURL(output + "/art/" + name + ".png", "image/png");
   return `<!doctype html><style>
  @font-face{font-family:Outfit;src:url(${font});font-weight:100 900}
@@ -102,24 +103,30 @@ async function socialCard() {
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
+
   async function render(svg, size, file) {
     await page.setViewportSize({ width: size, height: size });
     await page.setContent(`<!doctype html><style>body{margin:0}body>svg{display:block;width:100%}</style>${svg}`);
     return page.screenshot({ path: output + "/" + file, omitBackground: true });
   }
+
   await writeFile(output + "/favicon.svg", favicon + "\n");
+
   const favicons = [];
   for (const size of [16, 32, 48]) {
     favicons.push(await render(favicon, size, `favicon-${size}x${size}.png`));
   }
   await writeFile(output + "/favicon.ico", ico(favicons));
+
   for (const size of [120, 152, 167, 180]) {
     await render(homeIcon(), size, size === 180 ? "apple-touch-icon.png" : `icons/apple-touch-icon-${size}.png`);
   }
+
   for (const size of [192, 512]) {
     await render(homeIcon(), size, `icons/icon-${size}.png`);
     await render(homeIcon(true), size, `icons/maskable-${size}.png`);
   }
+
   const card = await socialCard();
   for (const [height, name] of [
     [630, "social-preview"],

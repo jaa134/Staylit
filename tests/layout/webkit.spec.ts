@@ -2,6 +2,7 @@ import { test } from "@playwright/test";
 import { testViewports } from "./viewports";
 
 test.use({ browserName: "webkit", isMobile: true, hasTouch: true });
+
 testViewports([
   [320, 390],
   [390, 390],

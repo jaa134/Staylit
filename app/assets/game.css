@@ -8,11 +8,13 @@
   font-variant-numeric: tabular-nums;
   background: #191633bc;
 }
+
 .game-timer button:not(.retry) {
   height: 44px;
   width: 44px;
   font-size: 12px;
 }
+
 .game-timer .retry {
   font-size: 0.9em;
 }

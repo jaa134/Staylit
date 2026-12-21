@@ -1,5 +1,6 @@
 <script setup lang="ts">
   defineProps<{ scene: LakeSceneName; line: FishingLine; still: boolean }>();
+
   // Fixed positions keep the first frame identical before and after hydration.
   const sparks = Array.from({ length: 36 }, (_, i) => ({
     left: ((i * 137.53) % 100) + "%",
@@ -7,6 +8,7 @@
     animationDelay: -i * 0.89 + "s",
     animationDuration: 5 + (i % 5) + "s",
   }));
+
   const ripples = Array.from({ length: 32 }, (_, i) => ({
     left: 24 + ((i * 17.07) % 49) + "%",
     top: 72.5 + ((i * 3.73) % 25) + "%",
@@ -15,6 +17,7 @@
     animationDuration: 1.8 + (i % 4) * 0.65 + "s",
   }));
 </script>
+
 <template>
   <div
     aria-hidden="true"
@@ -45,14 +48,17 @@
         fetchpriority="high"
       />
     </picture>
+
     <i class="meteor"></i>
     <i class="smoke"></i>
+
     <i
       v-for="(style, i) in ripples"
       :key="i"
       class="ripple"
       :style="style"
     ></i>
+
     <div
       class="pier"
       :class="line"
@@ -62,6 +68,7 @@
         class="dock"
         src="/art/dock.png"
       />
+
       <div class="cat">
         <img
           alt=""
@@ -69,10 +76,12 @@
         />
         <div class="tail"></div>
       </div>
+
       <div class="bobber"></div>
       <div class="lamp"></div>
       <div class="splash"></div>
     </div>
+
     <i
       v-for="(style, i) in sparks"
       :key="'spark' + i"
@@ -81,6 +90,7 @@
     ></i>
   </div>
 </template>
+
 <style scoped>
   .scene,
   .landscape {
@@ -92,10 +102,12 @@
     overflow: hidden;
     image-rendering: pixelated;
   }
+
   .scene {
     background: #151d4a;
     isolation: isolate;
   }
+
   .meteor {
     position: absolute;
     top: 12%;
@@ -107,16 +119,19 @@
     opacity: 0;
     animation: shoot 19s linear infinite 4s;
   }
+
   @keyframes shoot {
     1% {
       opacity: 1;
     }
+
     5%,
     100% {
       opacity: 0;
       transform: rotate(-32deg) translateX(-24vw);
     }
   }
+
   .smoke {
     position: absolute;
     left: 16.7%;
@@ -130,15 +145,18 @@
     opacity: 0;
     animation: rise 5s infinite;
   }
+
   @keyframes rise {
     25% {
       opacity: 0.22;
     }
+
     100% {
       transform: translate(2vw, -6vh) scale(2);
       opacity: 0;
     }
   }
+
   .ripple {
     position: absolute;
     background: #fffccc;
@@ -146,6 +164,7 @@
     animation: glimmer 3s ease-in-out infinite;
     opacity: 0;
   }
+
   @keyframes glimmer {
     0%,
     85%,
@@ -153,15 +172,18 @@
       transform: translateX(-12px) scaleX(0.15);
       opacity: 0;
     }
+
     35% {
       opacity: 0.7;
       transform: translateX(0) scaleX(0.94);
     }
+
     68% {
       transform: translateX(7px) scaleX(0.15);
       opacity: 0;
     }
   }
+
   .pier {
     position: absolute;
     width: min(42vw, 72vh);
@@ -169,6 +191,7 @@
     right: 0;
     top: 70%;
   }
+
   .dock,
   .cat img,
   .tail {
@@ -177,6 +200,7 @@
     width: 100%;
     height: 100%;
   }
+
   .cat {
     position: absolute;
     left: 38.4%;
@@ -184,28 +208,34 @@
     width: 20.39%;
     height: 36.19%;
   }
+
   .tail {
     background: url(/art/tail0.png) center/100% 100%;
     animation: swish 5s steps(1) infinite;
   }
+
   @keyframes swish {
     0%,
     40%,
     100% {
       background-image: url(/art/tail0.png);
     }
+
     44%,
     85% {
       background-image: url(/art/tail1.png);
     }
+
     48%,
     81% {
       background-image: url(/art/tail2.png);
     }
+
     52% {
       background-image: url(/art/tail3.png);
     }
   }
+
   .lamp {
     position: absolute;
     left: 60.8%;
@@ -215,11 +245,13 @@
     background: radial-gradient(circle, #ffb92a99, transparent 65%);
     animation: flicker 4s infinite;
   }
+
   @keyframes flicker {
     50% {
       opacity: 0.54;
     }
   }
+
   .bobber {
     position: absolute;
     left: 5.89%;
@@ -244,6 +276,7 @@
     );
     animation: bob 3s steps(3) infinite;
   }
+
   .splash {
     position: absolute;
     border: 2px solid #fffacc;
@@ -255,34 +288,42 @@
     opacity: 0.55;
     animation: wave 3s infinite;
   }
+
   @keyframes wave {
     0% {
       opacity: 0;
       transform: scale(0.3);
     }
+
     20% {
       opacity: 0.68;
     }
+
     100% {
       opacity: 0;
       transform: scale(1.8);
     }
   }
+
   @keyframes bob {
     50% {
       transform: translateY(18%);
     }
   }
+
   .cast .splash {
     animation-duration: 1.3s;
   }
+
   .bite .bobber,
   .bite .splash {
     animation-duration: 0.38s;
   }
+
   .bite .cat {
     transform: translateY(-6%);
   }
+
   .firefly {
     position: absolute;
     width: clamp(2px, 0.23vw, 5px);
@@ -292,55 +333,67 @@
     opacity: 0;
     animation: firefly ease-in-out infinite;
   }
+
   @keyframes firefly {
     0% {
       transform: translate(0, 8px);
     }
+
     38% {
       opacity: 0.96;
     }
+
     64% {
       opacity: 0.44;
       transform: translate(16px, -17px);
     }
+
     100% {
       opacity: 0;
       transform: translate(21px, -34px);
     }
   }
+
   @media (min-aspect-ratio: 19/10) {
     .pier {
       width: 75vh;
       top: 67%;
     }
   }
+
   @media (max-aspect-ratio: 7/5) {
     .landscape {
       width: 120%;
       left: -10%;
     }
+
     .smoke {
       left: 10%;
     }
+
     .pier {
       width: 53vw;
       right: -6%;
     }
   }
+
   @media (max-aspect-ratio: 10/9) {
     .landscape {
       width: 100%;
       left: 0;
     }
+
     .smoke {
       left: 14%;
       top: 70%;
     }
+
     .pier {
       width: 62vw;
       right: -11%;
     }
   }
+
   @media (max-aspect-ratio: 4/5) {
     .pier {
       width: 76vw;
@@ -348,17 +401,20 @@
       right: -24%;
     }
   }
+
   @media (max-aspect-ratio: 2/3) {
     .smoke {
       left: 13%;
       top: 70%;
     }
+
     .pier {
       width: 89vw;
       top: 74%;
       right: -33%;
     }
   }
+
   @media (max-height: 620px) and (min-width: 450px) {
     .pier {
       width: min(53vw, 65vh);
@@ -366,23 +422,28 @@
       right: 0;
     }
   }
+
   /* Keep the sunset below the controls and the dock above the footer. */
   @media (max-width: 449px) and (max-height: 475px) {
     .landscape {
       min-height: 392px;
     }
+
     .smoke {
       top: max(70%, 274px);
     }
+
     .pier {
       width: min(53vw, 60vh);
       top: max(66%, 222px);
       right: -5%;
     }
   }
+
   .still * {
     animation: none;
   }
+
   @media (prefers-reduced-motion: reduce) {
     * {
       animation: none !important;

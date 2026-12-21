@@ -8,9 +8,11 @@ export function usePreferences() {
   onMounted(() => {
     try {
       const stored = localStorage.getItem(storageKey);
+
       if (stored) {
         const saved: Record<string, unknown> = JSON.parse(stored);
         const selected = lakeScenes.find(({ key }) => key === saved.scene);
+
         if (selected) scene.value = selected.key;
         if (typeof saved.still === "boolean") still.value = saved.still;
         if (isDurationChoice(saved.duration)) duration.value = saved.duration;
@@ -28,5 +30,6 @@ export function usePreferences() {
       }
     });
   });
+
   return { scene, still, duration };
 }

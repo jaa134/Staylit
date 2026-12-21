@@ -3,6 +3,7 @@
   display: flex;
   align-items: center;
 }
+
 dialog {
   --unit: 8px;
   color: inherit;
@@ -13,33 +14,40 @@ dialog {
   border: 1px solid #ffffff38;
   box-shadow: 0 18px 70px #100c35a8;
 }
+
 dialog::backdrop {
   background: #09092085;
   backdrop-filter: blur(6px);
 }
+
 dialog .close {
   position: absolute;
   top: 16px;
   right: 14px;
 }
+
 h2 {
   font: 600 1.6rem/1.25 var(--display);
   letter-spacing: -0.02em;
   margin-right: 36px;
 }
+
 dialog p {
   color: #edeafb;
   line-height: 1.5;
   margin-top: 1em;
 }
+
 .fields {
   gap: 12px;
   margin-top: 22px;
 }
+
 .fields label {
   font-weight: 600;
   flex: 1;
 }
+
 .fields input {
   display: block;
   width: 100%;
@@ -51,50 +59,62 @@ dialog p {
   font-size: 1.4rem;
   appearance: textfield;
 }
+
 .motion {
   margin-top: 20px;
   gap: 10px;
   cursor: pointer;
 }
+
 .motion input {
   accent-color: var(--yellow);
   width: 20px;
   height: 20px;
   margin: 0;
 }
+
 .hint {
   font-size: 0.9rem;
 }
+
 .invalid {
   color: #ffce80;
 }
+
 dialog .cta {
   width: 100%;
   font-size: 1.1rem;
   height: 52px;
   min-width: 0;
 }
+
 @media (max-height: 420px), (max-width: 360px) {
   dialog {
     padding: 20px;
   }
+
   dialog h2 {
     font-size: 1.35rem;
   }
+
   dialog .close {
     top: 11px;
     right: 9px;
   }
+
   .fields {
     margin-top: 12px;
   }
+
   .fields input {
     padding: 8px 10px;
   }
+
   dialog .cta {
     height: 42px;
     margin-top: 14px;
   }
+
   dialog p,
   .motion {
     font-size: 0.9rem;

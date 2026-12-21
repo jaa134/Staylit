@@ -8,20 +8,24 @@
   --yellow: #ffda77;
   --ink: #191934;
 }
+
 * {
   box-sizing: border-box;
 }
+
 body,
 h1,
 h2,
 p {
   margin: 0;
 }
+
 button,
 input {
   font: inherit;
   color: inherit;
 }
+
 button {
   border: 0;
   background: transparent;
@@ -40,24 +44,29 @@ button {
     box-shadow 0.18s;
   -webkit-tap-highlight-color: transparent;
 }
+
 button:focus-visible,
 input:focus-visible {
   outline: 3px solid #ffdf89;
   outline-offset: 4px;
 }
+
 button:disabled {
   opacity: 0.65;
   cursor: default;
 }
+
 button:not(:disabled):active {
   transform: scale(0.96);
 }
+
 svg {
   width: 1.28em;
   height: 1.28em;
   flex-shrink: 0;
   stroke-width: 2;
 }
+
 .glass {
   background: #17193875;
   border: 1px solid #edeaff40;
@@ -66,10 +75,12 @@ svg {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
+
 .round {
   width: 44px;
   height: 44px;
 }
+
 h1 {
   font-size: clamp(22px, 3.1vh, 35px);
   letter-spacing: -0.012em;
@@ -77,6 +88,7 @@ h1 {
   font-weight: 470;
   font-family: var(--display);
 }
+
 .cta {
   background: var(--yellow);
   color: var(--ink);
@@ -91,26 +103,32 @@ h1 {
     0 4px 0 #e9a448,
     0 8px 24px #31133242;
 }
+
 .cta svg {
   width: 1.02em;
   height: 1.02em;
 }
+
 .cta:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: 0 1px 0 #e99940;
 }
+
 @media (hover: hover) {
   button:not(:disabled):not([aria-pressed="true"]):not(.cta):hover {
     background-color: #ffffff24;
   }
+
   .cta:not(:disabled):hover {
     transform: translateY(-2px);
     background: #ffe293;
   }
+
   .cta:not(:disabled):active {
     transform: translateY(2px);
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   button {
     transition: none;

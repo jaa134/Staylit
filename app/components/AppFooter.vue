@@ -3,22 +3,29 @@
 
   const playing = defineModel<boolean>("playing", { required: true });
   const sceneKey = defineModel<LakeSceneName>("scene", { required: true });
+
   const gameButton = useTemplateRef<HTMLButtonElement>("gameButton");
   const activeDialog = useActiveDialog();
+
   const icons = { sunset: Sunset, moonrise: MoonStar, daybreak: Sunrise };
+
   const sceneIndex = computed(() => lakeScenes.findIndex((scene) => scene.key === sceneKey.value));
   const currentScene = computed(() => lakeScenes[sceneIndex.value] ?? lakeScenes[0]);
+
   function cycle(direction: -1 | 1) {
     const index = (sceneIndex.value + direction + lakeScenes.length) % lakeScenes.length;
     sceneKey.value = lakeScenes[index]!.key;
   }
+
   function toggleGame() {
     if (playing.value) gameButton.value?.focus({ preventScroll: true });
     playing.value = !playing.value;
   }
+
   function onKey(event: KeyboardEvent) {
     if (event.key === "Escape" && playing.value && !activeDialog.value) toggleGame();
   }
+
   onMounted(() => document.addEventListener("keydown", onKey));
   onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 </script>
@@ -37,7 +44,12 @@
       >
         <ChevronLeft />
       </button>
-      <span aria-live="polite"><component :is="icons[currentScene.key]" />{{ currentScene.name }}</span>
+
+      <span aria-live="polite">
+        <component :is="icons[currentScene.key]" />
+        {{ currentScene.name }}
+      </span>
+
       <button
         type="button"
         aria-label="Next scene"
@@ -46,13 +58,20 @@
         <ChevronRight />
       </button>
     </div>
+
     <button
       ref="gameButton"
       class="glass game-button"
       @click="toggleGame"
     >
-      <template v-if="playing"><ArrowLeft />Back to timer</template>
-      <template v-else><Gamepad2 />Go fishing</template>
+      <template v-if="playing">
+        <ArrowLeft />
+        Back to timer
+      </template>
+      <template v-else>
+        <Gamepad2 />
+        Go fishing
+      </template>
     </button>
   </footer>
 </template>
