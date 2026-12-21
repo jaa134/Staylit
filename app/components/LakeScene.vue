@@ -19,7 +19,7 @@
   <div
     aria-hidden="true"
     class="scene"
-    :class="[scene, { still }]"
+    :class="{ still }"
   >
     <picture>
       <source
@@ -95,9 +95,6 @@
   .scene {
     background: #151d4a;
     isolation: isolate;
-  }
-  .landscape {
-    object-fit: fill;
   }
   .meteor {
     position: absolute;
@@ -367,6 +364,20 @@
       width: min(53vw, 65vh);
       top: 66%;
       right: 0;
+    }
+  }
+  /* Keep the sunset below the controls and the dock above the footer. */
+  @media (max-width: 449px) and (max-height: 475px) {
+    .landscape {
+      min-height: 392px;
+    }
+    .smoke {
+      top: max(70%, 274px);
+    }
+    .pier {
+      width: min(53vw, 60vh);
+      top: max(66%, 222px);
+      right: -5%;
     }
   }
   .still * {
