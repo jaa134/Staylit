@@ -28,6 +28,7 @@
     "test": "npm run test:unit",
     "test:unit": "tsx --test tests/unit/*.test.ts",
     "test:e2e": "playwright test",
+    "test:visual": "npm run build && npm run verify:release && sh scripts/test-visual.sh",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

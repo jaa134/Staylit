@@ -22,13 +22,14 @@ Staylit uses the browser’s [Screen Wake Lock API](https://developer.mozilla.or
 | What happened?                            | What to expect                                                                                                                     |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | You switched tabs or minimized the window | The screen can sleep. The deadline stays the same. Return to the tab and Staylit requests a new lock if time remains.              |
+| You see **Request timed out**             | The browser took more than 10 seconds to respond. Select **Retry**. The countdown starts with the first successful request.        |
 | You see **Wake lock lost**                | The timer is still running, but the screen can sleep. Check power saving and select **Retry**, even while fishing.                 |
 | You locked the device or closed the lid   | The device can still sleep. Staylit cannot override a manual lock or a closed lid.                                                 |
 | You reloaded the page                     | The session ends. Your chosen duration, scenery, and motion preference return if browser storage is available. Sound starts muted. |
 
 ## Go fishing
 
-Select **Go fishing** and **Cast line**. Wait for **You’ve got a bite!**, then **Reel in!** within three seconds. There are six species to discover. Your collection stays with you until you reload.
+Select **Go fishing** and **Cast line**. Wait for **You’ve got a bite!**, then **Reel in!** within three seconds. Opening the help dialog or switching tabs pauses the cast. When you return, you still have the same time to reel in. There are six species to discover. Your collection stays with you until you reload.
 
 Use **Back to timer** or press **Esc** to return. The countdown keeps running while you fish. Use the arrows to switch between Sunset, Aurora, and Morning Lake, or open **How Staylit works** to pause the scenery. Staylit also respects your device’s reduced motion setting.
 
@@ -59,7 +60,7 @@ npx playwright install chromium firefox webkit
 npm run check
 ```
 
-The full check covers linting, formatting, types, unit tests, deployment, the static build, and Playwright. The [layout tests](tests/layout) exercise phone, tablet, desktop, and ultrawide screens from 320 × 480 to 5120 × 1440, including landscape phones.
+The full check covers linting, formatting, types, unit tests, deployment, the static build, and Playwright. The [layout tests](tests/layout) exercise phone, tablet, desktop, and ultrawide screens from 320 × 320 to 5120 × 1440, including landscape phones. CI also compares the timer and fishing screens with [reviewed reference images](docs/development.md#review-a-visual-change).
 
 See the [development guide](docs/development.md) for individual commands, a map of the code, and a one-minute check on a real device.
 

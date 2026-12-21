@@ -1,8 +1,10 @@
 import { test } from "@playwright/test";
-import { testSpacing } from "./spacing";
+import { testViewports } from "./viewports";
 
 test.use({ browserName: "webkit", isMobile: true, hasTouch: true });
-testSpacing([
+testViewports([
+  [320, 390],
+  [390, 390],
   [320, 480],
   [320, 568],
   [360, 640],

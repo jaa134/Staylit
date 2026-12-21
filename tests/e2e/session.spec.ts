@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { button, openStaylit } from "../support/staylit";
-import { checkSpacing } from "../layout/spacing";
+import { checkSpacing } from "../support/spacing";
 import { captureAudio } from "../support/audio";
 import { mockLock } from "../support/wake-lock";
 

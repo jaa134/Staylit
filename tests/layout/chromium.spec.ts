@@ -1,8 +1,13 @@
 import { test } from "@playwright/test";
-import { testSpacing } from "./spacing";
+import { testViewports } from "./viewports";
 
 test.use({ browserName: "chromium" });
-testSpacing([
+testViewports([
+  [320, 320],
+  [375, 360],
+  [414, 350],
+  [449, 390],
+  [450, 390],
   [450, 320],
   [460, 350],
   [500, 700],

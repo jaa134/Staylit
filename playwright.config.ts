@@ -6,6 +6,7 @@ const preview = "serve .output/public --listen tcp://127.0.0.1:4397 --no-clipboa
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
+  updateSnapshots: "none",
   workers: 3,
   forbidOnly: !!process.env.CI,
   reporter: [[process.env.CI ? "github" : "list"], ["html", { open: "never" }]],
@@ -16,7 +17,12 @@ export default defineConfig({
     actionTimeout: 8000,
   },
   projects: [
-    { name: "layout", testDir: "./tests/layout", use: { reducedMotion: "reduce" } },
+    {
+      name: "layout",
+      testDir: "./tests/layout",
+      snapshotPathTemplate: "{testDir}/snapshots/{arg}{ext}",
+      use: { reducedMotion: "reduce" },
+    },
     { name: "chromium", use: { browserName: "chromium", viewport: { width: 1366, height: 820 } } },
     {
       name: "firefox",
