@@ -1,43 +1,70 @@
 # Staylit
 
-Staylit keeps a visible screen awake for a chosen time. Watch the lake, play ambient audio, or fish for six species. Everything runs in the browser. The site uses Nuxt 4, Vue 3, TypeScript and npm.
+[![CI](https://github.com/jaa134/Staylit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jaa134/Staylit/actions/workflows/ci.yml) [![Nuxt 4](docs/images/badges/nuxt.svg)](nuxt.config.ts) [![Vue 3](docs/images/badges/vue.svg)](app/app.vue) [![TypeScript](docs/images/badges/typescript.svg)](tsconfig.json) [![Playwright](docs/images/badges/playwright.svg)](playwright.config.ts)
+
+**Keep your screen awake without changing your sleep settings.** Pick a duration, start a session, and leave the lake in view. Listen to the water, watch the stars, or try to catch the golden koi.
+
+[Run locally](#run-locally) · [How it works](#how-it-works) · [Go fishing](#go-fishing) · [Development](docs/development.md) · [Deploy](#deploy)
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/staylit-small.webp">
+  <img src="docs/images/staylit.webp" alt="Staylit’s 30-minute timer at Sunset Lake and an active countdown over Aurora Lake on a phone.">
+</picture>
+
+## How it works
+
+1. **Choose a duration.** Use a preset, set **Custom** to anything from one minute to 24 hours, or choose **∞** to count up until you stop.
+2. **Start a session.** Wait for the green dot and **Screen awake**. For a countdown, Staylit shows the end time on your local clock. **+ 5 minutes** extends this session only.
+3. **Keep the tab visible.** When time runs out or you select **Stop session**, Staylit releases the screen and turns off lake sounds. Your device’s usual sleep settings take over.
+
+Staylit uses the browser’s [Screen Wake Lock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API). It needs a supported browser and HTTPS or localhost. Keeping the display on uses extra battery.
+
+| What happened?                            | What to expect                                                                                                                     |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| You switched tabs or minimized the window | The screen can sleep. The deadline stays the same. Return to the tab and Staylit requests a new lock if time remains.              |
+| You see **Wake lock lost**                | The timer is still running, but the screen can sleep. Check power saving and select **Retry**, even while fishing.                 |
+| You locked the device or closed the lid   | The device can still sleep. Staylit cannot override a manual lock or a closed lid.                                                 |
+| You reloaded the page                     | The session ends. Your chosen duration, scenery, and motion preference return if browser storage is available. Sound starts muted. |
+
+## Go fishing
+
+Select **Go fishing** and **Cast line**. Wait for **You’ve got a bite!**, then **Reel in!** within three seconds. There are six species to discover. Your collection stays with you until you reload.
+
+Use **Back to timer** or press **Esc** to return. The countdown keeps running while you fish. Use the arrows to switch between Sunset, Aurora, and Morning Lake, or open **How Staylit works** to pause the scenery. Staylit also respects your device’s reduced motion setting.
+
+<details>
+<summary>See a catch at Morning Lake</summary>
+
+![A player catches an Ember perch while the screen stays awake. The live countdown and stop button sit below Cast again.](docs/images/fishing.webp)
+
+</details>
 
 ## Run locally
 
-Use Node 24, as specified in `.nvmrc`.
+Use **Node.js 24** and npm. With nvm, run `nvm install` inside the cloned repository to use [the project’s Node version](.nvmrc).
 
 ```sh
+git clone https://github.com/jaa134/Staylit.git
+cd Staylit
 npm ci
 npm run dev
 ```
 
-Open [localhost](http://localhost:3000). Choose a preset, a custom duration from 1 minute to 24 hours, or ∞ for an open-ended session. Select **Start session**. Add five minutes during a countdown or select **Stop session** to release the screen early.
+Open [localhost:3000](http://localhost:3000) or the address Nuxt prints. The app runs in the browser without an account, API key, or database. For a phone on your network, use an HTTPS address. An ordinary HTTP address on your computer’s local network won’t enable the wake lock.
 
-Staylit uses the [Screen Wake Lock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API). It requires HTTPS or localhost. Keep this tab visible. Hiding it releases the lock while the clock keeps running. Returning requests a new lock if time remains. Closing the tab, locking the device, closing a lid or entering power saving mode may end protection.
+## Test a change
 
-Use the arrows to change the time of day. **Go fishing** opens a game without resetting the timer. Cast your line and wait for a bite, then reel in within three seconds. Catches last until you reload. The sound control plays synthesized waves and fishing cues. The info menu can pause the scenery, and the site respects reduced motion preferences.
+```sh
+npx playwright install chromium firefox webkit
+npm run check
+```
 
-## Development
+The full check covers linting, formatting, types, unit tests, deployment, the static build, and Playwright. The [layout tests](tests/layout) exercise phone, tablet, desktop, and ultrawide screens from 320 × 480 to 5120 × 1440, including landscape phones.
 
-| Command                                     | Purpose                                                                       |
-| ------------------------------------------- | ----------------------------------------------------------------------------- |
-| `npm run lint` and `npm run lint:fix`       | Check and fix ESLint issues                                                   |
-| `npm run format:check` and `npm run format` | Check and apply Prettier formatting                                           |
-| `npm run typecheck`                         | Check the app and tests with TypeScript                                       |
-| `npm test`                                  | Run duration and timer tests                                                  |
-| `npm run test:deploy`                       | Exercise the publisher against a local Git remote                             |
-| `npm run test:e2e`                          | Build, verify and test the static site in Chromium, Firefox and mobile WebKit |
-| `npm run check`                             | Run all local checks                                                          |
-| `npm run build` and `npm run preview`       | Generate and serve [the static preview](http://127.0.0.1:4395)                |
+See the [development guide](docs/development.md) for individual commands, a map of the code, and a one-minute check on a real device.
 
-Install Playwright browsers once with `npx playwright install chromium firefox webkit`. The tests exercise native screen wake requests and use simulated locks for rejection, interruption, visibility and deadline scenarios.
+## Deploy
 
-The [layout suite](tests/layout) checks 30 viewport sizes, from 320 × 480 through 5120 × 1440. It measures spacing, checks for clipped or blocked controls, and saves timer and fishing screenshots in the Playwright report. Run just these checks with `npm run test:e2e -- --project=layout`.
+After a push to `main` passes [CI](.github/workflows/ci.yml), GitHub Actions publishes the tested static files to [`production`](https://github.com/jaa134/Staylit/tree/production). Hostinger can pull that branch. The [hosting guide](hosting/README.md) covers the initial connection, live verification, rollback, and other static hosts.
 
-See the [hosting guide](hosting/README.md) for GitHub Actions and Hostinger setup. Fonts and icon licenses are included in [third-party notices](public/notices.txt).
-
-## Icons and sharing
-
-Run `npm run icons` with Playwright Chromium installed to regenerate the favicon set, home screen icons, and sharing images. The generator uses the [pixel sun](public/sun.svg), lake sprites and local Outfit font. The [manifest](public/site.webmanifest) provides regular and maskable icons. Apple devices also have dedicated touch icons and a monochrome Safari pinned tab.
-
-Set `HOSTINGER_URL` to the production HTTPS site root before generating the site if it differs from `https://staylit.jacob-alspaw.com/`. The static homepage includes a canonical link and absolute image URLs for the [Open Graph preview](public/social-preview.png) and [X card](public/twitter-card.png). The browser suite checks these links with JavaScript disabled.
+[Report an issue](https://github.com/jaa134/Staylit/issues/new) · [Font and icon licenses](public/notices.txt)
