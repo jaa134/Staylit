@@ -13,14 +13,19 @@ export function testViewports(sizes: Array<[number, number]>) {
       await openStaylit(page);
 
       async function capture(view: "Timer" | "Fishing") {
+        if (process.env.CI || process.env.PLAYWRIGHT_VISUAL === "1") {
+          const file = `${view.toLowerCase()}-${width}x${height}.png`;
+
+          // Let Playwright retry a transient frame. ARM and x86 Chromium can
+          // still rasterize a single mountain-edge pixel differently.
+          await expect.soft(page).toHaveScreenshot([browserName, file], {
+            animations: "disabled",
+            maxDiffPixels: 1,
+          });
+        }
+
         const body = await page.screenshot({ animations: "disabled" });
         await info.attach(view, { body, contentType: "image/png" });
-
-        if (process.env.CI || process.env.PLAYWRIGHT_VISUAL === "1") {
-          // ARM and x86 Chromium can rasterize a single mountain-edge pixel differently.
-          const file = `${view.toLowerCase()}-${width}x${height}.png`;
-          expect.soft(body).toMatchSnapshot([browserName, file], { maxDiffPixels: 1 });
-        }
       }
 
       await page.evaluate(async () => {
