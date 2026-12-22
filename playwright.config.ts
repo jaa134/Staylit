@@ -9,6 +9,7 @@ export default defineConfig({
   updateSnapshots: "none",
   workers: 3,
   forbidOnly: !!process.env.CI,
+
   reporter: [[process.env.CI ? "github" : "list"], ["html", { open: "never" }]],
 
   use: {
@@ -42,8 +43,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command:
-      process.env.PLAYWRIGHT_SKIP_BUILD === "1" ? preview : "npm run build && npm run verify:release && " + preview,
+    command: preview,
     url: baseURL,
     timeout: 120_000,
     reuseExistingServer: false,

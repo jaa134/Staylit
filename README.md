@@ -55,17 +55,34 @@ Open [localhost:3000](http://localhost:3000) or the address Nuxt prints. The app
 
 ## Test a change
 
+The deployment tests use Bash and Git.
+
 ```sh
 npx playwright install chromium firefox webkit
 npm run check
 ```
 
-The full check covers linting, formatting, types, unit tests, deployment, the static build, and Playwright. The [layout tests](tests/layout) exercise phone, tablet, desktop, and ultrawide screens from 320 × 320 to 5120 × 1440, including landscape phones. CI also compares the timer and fishing screens with [reviewed reference images](docs/development.md#review-a-visual-change).
+`npm run check` runs all three stages locally without publishing.
+You can also run them separately.
+
+| Command               | What it checks                                        |
+| --------------------- | ----------------------------------------------------- |
+| `npm run check:code`  | Lint, formatting, types and unit tests                |
+| `npm run test:deploy` | Publishing and live verification with local test data |
+| `npm run check:site`  | Static build, release files and browser tests         |
+
+The [layout tests](tests/layout) exercise phone, tablet, desktop, and ultrawide screens from 320 × 320 to 5120 × 1440, including landscape phones.
+CI also compares the timer and fishing screens with [reviewed reference images](docs/development.md#review-a-visual-change).
 
 See the [development guide](docs/development.md) for individual commands, a map of the code, and a one-minute check on a real device.
 
 ## Deploy
 
-After a push to `main` passes [CI](.github/workflows/ci.yml), GitHub Actions publishes the tested static files to [`production`](https://github.com/jaa134/Staylit/tree/production). Hostinger pulls that branch, then CI checks the [live site](https://staylit.jacob-alspaw.com/) against the build. The [hosting guide](hosting/README.md) covers the initial connection, live verification, rollback, and other static hosts.
+Run `npm run build` followed by `npm run preview` to inspect the static site locally.
+
+After a push to `main` passes both CI jobs, GitHub Actions publishes the tested static files to [`production`](https://github.com/jaa134/Staylit/tree/production).
+Hostinger pulls that branch through its Git integration. CI then verifies the [live site](https://staylit.jacob-alspaw.com/).
+
+[CI commands and troubleshooting](docs/ci.md) · [Hosting guide](hosting/README.md) · [GitHub Actions](https://github.com/jaa134/Staylit/actions/workflows/ci.yml)
 
 [Report a bug](https://github.com/jaa134/Staylit/issues/new?template=bug_report.yml) · [Suggest an improvement](https://github.com/jaa134/Staylit/issues/new?template=suggestion.yml) · [Font and icon licenses](public/notices.txt)

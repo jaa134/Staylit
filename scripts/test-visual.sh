@@ -12,7 +12,7 @@ fi
 mkdir -p playwright-report tests/layout/snapshots
 docker run --rm --shm-size=1g -w /tmp \
   --user "$(id -u):$(id -g)" -e HOME=/tmp/home \
-  -e PLAYWRIGHT_SKIP_BUILD=1 -e PLAYWRIGHT_VISUAL=1 \
+  -e PLAYWRIGHT_VISUAL=1 \
   -v "$PWD/package.json:/tmp/package.json:ro" \
   -v "$PWD/package-lock.json:/tmp/package-lock.json:ro" \
   -v "$PWD/playwright.config.ts:/tmp/playwright.config.ts:ro" \

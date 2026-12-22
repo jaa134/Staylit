@@ -31,11 +31,15 @@ Prettier preserves these breaks. Run `npm run lint:fix` to restore missing break
 
 Use Node.js 24, run `npm ci`, and [install the Playwright browsers](../README.md#test-a-change) before the first browser run.
 
+Use `npm run check:code` for linting, formatting, type checks, and unit tests.
+Use `npm run check:site` to build, verify, and test the static site.
+See the [CI guide](ci.md) for all three stages, including deployment tests.
+
 | Command                                                       | What it checks                                                                        |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `npm run lint` · `npm run format:check` · `npm run typecheck` | ESLint, Prettier, and TypeScript for the app and tests                                |
 | `npm test`                                                    | Duration validation, clock calculations, and fish selection                           |
-| `npm run test:deploy`                                         | The publisher against a temporary Git remote on your machine                          |
+| `npm run test:deploy`                                         | The publisher and live checks with local repositories and simulated responses         |
 | `npm run test:e2e -- --project=chromium`                      | Session behavior, accessibility, and static assets in Chromium                        |
 | `npm run test:e2e -- fishing.spec.ts`                         | Catches, missed bites, pauses, and leaving mid-cast                                   |
 | `npm run test:e2e -- --project=layout`                        | Clipping, overlapping controls, dialog spacing, and hit targets across viewport sizes |
@@ -43,7 +47,7 @@ Use Node.js 24, run `npm ci`, and [install the Playwright browsers](../README.md
 | `npm run test:e2e`                                            | The complete browser suite, including Firefox and mobile WebKit                       |
 | `npx playwright show-report`                                  | Open the latest report to compare screenshots and inspect failures                    |
 
-Browser tests build and verify the static site before serving it on port 4397. They exercise real browser wake locks and simulate conditions such as permission denial, an unexpected release, and requests that finish late.
+Run `npm run build` after changing the app. Browser tests serve the generated site on port 4397. They exercise real browser wake locks and simulate conditions such as permission denial, an unexpected release, and requests that finish late.
 
 The Linux runner has no audio output for Firefox. Its audio test renders the waves in memory with `OfflineAudioContext` and checks for nonzero samples on both manual stop and expiry. A separate test simulates a stalled audio request and checks that the timer keeps running.
 
