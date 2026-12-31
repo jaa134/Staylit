@@ -2,6 +2,13 @@
   const { sound, toggleSound, stopSound, cue } = useLakeAudio();
   const { scene, still, duration } = usePreferences();
 
+  const sceneReady = ref(false);
+  const showIntro = ref(true);
+
+  onMounted(() => {
+    if (still.value) showIntro.value = false;
+  });
+
   const playing = ref(false);
   const line = ref<FishingLine>("idle");
 </script>
@@ -12,6 +19,13 @@
       :scene="scene"
       :line="line"
       :still="still"
+      @ready="sceneReady = true"
+    />
+
+    <LakeIntro
+      v-if="showIntro"
+      :ready="sceneReady"
+      @dismiss="showIntro = false"
     />
 
     <AppHeader

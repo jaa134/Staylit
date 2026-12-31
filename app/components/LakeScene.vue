@@ -1,6 +1,22 @@
 <script setup lang="ts">
   defineProps<{ scene: LakeSceneName; line: FishingLine; still: boolean }>();
 
+  const emit = defineEmits<{ ready: [] }>();
+  const landscape = useTemplateRef<HTMLImageElement>("landscape");
+
+  onMounted(async () => {
+    // Preferences can select a different lake during the first render.
+    await nextTick();
+
+    try {
+      await landscape.value?.decode();
+    } catch {
+      // A missing image should not delay the timer.
+    }
+
+    emit("ready");
+  });
+
   // Fixed positions keep the first frame identical before and after hydration.
   const sparks = Array.from({ length: 36 }, (_, i) => ({
     left: ((i * 137.53) % 100) + "%",
@@ -42,6 +58,7 @@
         :srcset="'/art/' + scene + '-tablet.png'"
       />
       <img
+        ref="landscape"
         class="landscape"
         :src="'/art/' + scene + '.png'"
         alt=""

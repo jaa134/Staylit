@@ -7,4 +7,6 @@ export function button(page: Page, name: string) {
 export async function openStaylit(page: Page) {
   await page.goto("/");
   await page.waitForFunction(() => "__vue_app__" in (document.querySelector("#__nuxt") ?? {}));
+
+  if (await button(page, "Skip intro").isVisible()) await page.keyboard.press("Escape");
 }

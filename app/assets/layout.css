@@ -126,3 +126,40 @@ footer .glass {
     background-color: #28224ade;
   }
 }
+
+/* Keep the timer visible by default, including when scripts are disabled. */
+.intro {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* A stalled image must never hold the timer behind the intro. */
+  .intro,
+  .intro ~ :is(header, main, footer) {
+    animation: reveal 460ms ease-out 3s both;
+  }
+
+  .intro.ready,
+  .intro.ready ~ :is(header, main, footer) {
+    animation-delay: 1.1s;
+  }
+
+  .intro {
+    display: block;
+    animation-direction: reverse;
+  }
+}
+
+/* Fade out the wordmark before the timer appears in the same space. */
+@keyframes reveal {
+  0%,
+  45% {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
