@@ -1,4 +1,20 @@
 import { expect, type Page } from "@playwright/test";
+import { button } from "./staylit";
+
+export async function checkIntroSpacing(page: Page, width: number, height: number) {
+  const mark = await page.locator(".intro-mark").boundingBox();
+  if (!mark) throw new Error("The sunrise is missing");
+
+  expect(mark.x).toBeGreaterThanOrEqual(8);
+  expect(mark.y).toBeGreaterThanOrEqual(8);
+  expect(Math.abs(mark.x + mark.width / 2 - width / 2)).toBeLessThan(1);
+
+  // Leave the sun on the horizon clear of the loading bar.
+  expect(mark.y + mark.height).toBeLessThan(height * 0.56);
+
+  const skip = await button(page, "Skip intro").boundingBox();
+  expect(skip).toEqual({ x: 0, y: 0, width, height });
+}
 
 export async function checkSpacing(page: Page) {
   const issues = await page.evaluate(() => {

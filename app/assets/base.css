@@ -56,7 +56,7 @@ button:disabled {
   cursor: default;
 }
 
-button:not(:disabled):active {
+button:not(:disabled, .intro):active {
   transform: scale(0.96);
 }
 
@@ -115,7 +115,7 @@ h1 {
 }
 
 @media (hover: hover) {
-  button:not(:disabled):not([aria-pressed="true"]):not(.cta):hover {
+  button:not(:disabled):not([aria-pressed="true"]):not(.cta, .intro):hover {
     background-color: #ffffff24;
   }
 

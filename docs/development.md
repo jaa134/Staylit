@@ -8,6 +8,7 @@
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Session lifecycle | [useScreenWakeLock.ts](../app/composables/useScreenWakeLock.ts) handles browser requests, timeouts, and releases. [useWakeTimer.ts](../app/composables/useWakeTimer.ts) owns the deadline and decides when to retry. [duration.ts](../app/utils/duration.ts) validates durations and formats the clock. |
 | Timer controls    | [WakeSession.vue](../app/components/WakeSession.vue) stays mounted while the player switches views. [DurationPicker.vue](../app/components/DurationPicker.vue) handles presets and custom input.                                                                                                        |
+| Intro             | [LakeIntro.vue](../app/components/LakeIntro.vue) handles skipping and the transition to the timer. [SunriseMark.vue](../app/components/SunriseMark.vue) draws and animates the sun, clouds, title, and loading bar.                                                                                     |
 | Saved choices     | [usePreferences.ts](../app/composables/usePreferences.ts) reads and writes `staylit.preferences` in local storage. Sound, catches, and active sessions live in memory.                                                                                                                                  |
 | Scenery and sound | [LakeScene.vue](../app/components/LakeScene.vue) selects artwork by aspect ratio. [useLakeAudio.ts](../app/composables/useLakeAudio.ts) generates waves and fishing cues with Web Audio.                                                                                                                |
 | Fishing           | [useFishingGame.ts](../app/composables/useFishingGame.ts) manages casts, bites, and the catch collection. [FishingGame.vue](../app/components/FishingGame.vue) presents the controls and messages. [lake.ts](../app/utils/lake.ts) maps each catch to a sprite and a probability range.                 |
@@ -55,7 +56,9 @@ Use `npm run lint:fix` and `npm run format` for automatic fixes. Run `npm run ch
 
 ## Review a visual change
 
-Every layout test checks spacing, overflow, and button hit targets. It captures the timer and fishing views with reduced motion and a fixed clock.
+Each browser checks the paused intro at every configured size. The sunrise must stay centered above the lake and the skip button must cover the screen.
+
+The remaining layout tests check spacing, overflow, and button hit targets. They capture the timer and fishing views with reduced motion and a fixed clock.
 
 CI compares both views against [the references](../tests/layout/snapshots) for that browser and viewport.
 Playwright retries a mismatched frame so the browser can finish rendering.

@@ -275,10 +275,12 @@ test("only the chosen duration, scene and motion preference survive a reload", a
 
   await page.reload();
 
+  await expect(page.locator(".firefly").first()).toHaveCSS("animation-name", "none");
+  expect(await button(page, "Skip intro").isVisible()).toBe(false);
+
   await expect(page.getByRole("timer")).toHaveText("21:00");
   await expect(button(page, "Custom")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Aurora Lake")).toBeVisible();
-  await expect(page.locator(".firefly").first()).toHaveCSS("animation-name", "none");
   await expect(button(page, "Start session")).toBeEnabled();
   expect(await lock.events()).toEqual([]);
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { button } from "../support/staylit";
+import { button, openPausedIntro } from "../support/staylit";
 import { mockLock } from "../support/wake-lock";
 
 test("the sunrise gives way to the timer without starting a session", async ({ page }) => {
@@ -16,17 +16,12 @@ test("the sunrise gives way to the timer without starting a session", async ({ p
 
 for (const input of ["pointer", "keyboard"]) {
   test(`the ${input} can skip the sunrise`, async ({ page }) => {
-    await page.goto("/");
-
-    // Hold the animation so a natural finish cannot pass for a successful skip.
-    await page.locator(".intro").evaluate((intro) => {
-      for (const animation of intro.getAnimations()) animation.pause();
-    });
+    await openPausedIntro(page);
 
     if (input === "keyboard") await page.keyboard.press("Escape");
     else await button(page, "Skip intro").click();
 
-    await expect(page.locator(".intro")).toHaveCount(0);
+    await expect(button(page, "Skip intro")).toHaveCount(0);
     await expect(button(page, "Start session")).toBeVisible();
   });
 }

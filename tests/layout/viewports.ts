@@ -1,8 +1,21 @@
 import { expect, test } from "@playwright/test";
-import { checkSpacing } from "../support/spacing";
-import { button, openStaylit } from "../support/staylit";
+import { checkIntroSpacing, checkSpacing } from "../support/spacing";
+import { button, openPausedIntro, openStaylit } from "../support/staylit";
 
 export function testViewports(sizes: Array<[number, number]>) {
+  test("the sunrise stays centered above the lake at every size", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await openPausedIntro(page);
+
+    for (const [width, height] of sizes) {
+      await test.step(`${width}×${height}`, async () => {
+        await page.setViewportSize({ width, height });
+
+        await checkIntroSpacing(page, width, height);
+      });
+    }
+  });
+
   for (const [width, height] of sizes) {
     test(`timer, custom input and fishing fit ${width}×${height}`, async ({ page, context, browserName }, info) => {
       await page.setViewportSize({ width, height });

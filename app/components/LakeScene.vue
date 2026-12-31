@@ -1,12 +1,18 @@
 <script setup lang="ts">
-  defineProps<{ scene: LakeSceneName; line: FishingLine; still: boolean }>();
+  const props = defineProps<{ scene: LakeSceneName; line: FishingLine; still: boolean }>();
 
-  const emit = defineEmits<{ ready: [] }>();
-  const landscape = useTemplateRef<HTMLImageElement>("landscape");
+  const landscape = useTemplateRef("landscape");
+  const showIntro = ref(true);
+  const landscapeReady = ref(false);
 
   onMounted(async () => {
-    // Preferences can select a different lake during the first render.
+    // Wait for the saved scene and motion preference before decoding the image.
     await nextTick();
+
+    if (props.still) {
+      showIntro.value = false;
+      return;
+    }
 
     try {
       await landscape.value?.decode();
@@ -14,7 +20,7 @@
       // A missing image should not delay the timer.
     }
 
-    emit("ready");
+    landscapeReady.value = true;
   });
 
   // Fixed positions keep the first frame identical before and after hydration.
@@ -106,6 +112,12 @@
       :style="style"
     ></i>
   </div>
+
+  <LakeIntro
+    v-if="showIntro"
+    :ready="landscapeReady"
+    @dismiss="showIntro = false"
+  />
 </template>
 
 <style scoped>

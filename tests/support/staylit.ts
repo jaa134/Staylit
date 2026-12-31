@@ -10,3 +10,13 @@ export async function openStaylit(page: Page) {
 
   if (await button(page, "Skip intro").isVisible()) await page.keyboard.press("Escape");
 }
+
+export async function openPausedIntro(page: Page) {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  // Hold both sides of the transition while checking layout or manual dismissal.
+  await button(page, "Skip intro").evaluate(async () => {
+    for (const animation of document.getAnimations()) animation.pause();
+    await document.fonts.ready;
+  });
+}
